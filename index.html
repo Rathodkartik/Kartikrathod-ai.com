@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartik AI — All-in-One Assistant</title>
+  <meta name="description" content="Kartik AI Suite — an all-in-one personal AI assistant with chat, live search, Canvas Studio, plugins, file manager, writing studio, calculators, and developer utilities." />
+  <meta name="keywords" content="Kartik AI, AI assistant, chatbot, productivity, Canvas studio, writing studio, live search, developer tools" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Kartik AI Suite — All-in-One Personal AI Assistant" />
+  <meta property="og:description" content="Chat, search live sources, edit HTML/Markdown in Canvas, manage files & tasks, and launch top AI apps in one workspace." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kartik AI Suite" />
+  <meta name="twitter:description" content="All-in-one personal AI workspace for chat, writing, live search, Canvas, files, and utilities." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%23d946ef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='57%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-size='34' font-weight='700' fill='white'%3EK%3C/text%3E%3C/svg%3E" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Kartik AI Suite",
+    "applicationCategory": "ProductivityApplication",
+    "operatingSystem": "All",
+    "description": "All-in-one personal AI assistant with chat, live search, Canvas Studio, plugins, file manager, writing tools, calculators, and dev utilities."
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .msg-enter { animation: fadeUp 0.22s ease-out forwards; }
+    .dot-1 { animation: pulseDot 1.2s infinite ease-in-out; }
+    .dot-2 { animation: pulseDot 1.2s infinite ease-in-out 0.16s; }
+    .dot-3 { animation: pulseDot 1.2s infinite ease-in-out 0.32s; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.28); border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .prose-msg p { margin-bottom: 0.45rem; }
+    .prose-msg p:last-child { margin-bottom: 0; }
+    .prose-msg ul { list-style: disc; padding-left: 1.25rem; margin: 0.35rem 0; }
+    .prose-msg ol { list-style: decimal; padding-left: 1.25rem; margin: 0.35rem 0; }
+    .prose-msg li { margin-bottom: 0.18rem; }
+    .prose-msg code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.35rem;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased">
+  <div class="flex h-full w-full overflow-hidden relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 max-w-[85vw] flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="flex items-center justify-between px-4 h-16 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center text-white shadow-sm shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-sm leading-tight truncate">Kartik AI Suite</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">All-in-One Task Assistant</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Primary Navigation -->
+      <div class="p-3 space-y-1 shrink-0 border-b border-slate-100 dark:border-slate-800">
+        <button data-nav="chat" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>AI Chat</span>
+        </button>
+        <button data-nav="tools" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>All Tools Hub</span>
+        </button>
+        <button data-nav="search" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+          <span>Live Search & Apps</span>
+        </button>
+        <button data-nav="canvas" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="file-code-2" class="w-4 h-4"></i>
+          <span>Canvas Studio</span>
+        </button>
+        <button data-nav="plugins" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="puzzle" class="w-4 h-4"></i>
+          <span>Plugins & All AI</span>
+        </button>
+        <button data-nav="files" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="folder-open" class="w-4 h-4"></i>
+            <span>My Files & Docs</span>
+          </span>
+          <span id="sidebarFilesBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">0</span>
+        </button>
+        <button data-nav="writer" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i>
+          <span>Writing Studio</span>
+        </button>
+        <button data-nav="calc" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span>Math & Converters</span>
+        </button>
+        <button data-nav="code" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition">
+          <i data-lucide="code-2" class="w-4 h-4"></i>
+          <span>Dev Utilities</span>
+        </button>
+        <button data-nav="workspace" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            <span>Tasks & Notes</span>
+          </span>
+          <span id="sidebarTasksBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">0</span>
+        </button>
+      </div>
+
+      <!-- New Chat & Recent Threads -->
+      <div class="px-3 pt-3 pb-2 shrink-0 flex items-center justify-between">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Chats</span>
+        <button id="newChatBtn" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> New
+        </button>
+      </div>
+      <div id="chatList" class="flex-1 overflow-y-auto custom-scroll px-2 space-y-1 pb-2"></div>
+
+      <!-- Bottom Settings -->
+      <div class="p-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
+        <button id="openSettingsBtn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="settings" class="w-4 h-4 text-slate-400"></i>
+            <span>Settings & API</span>
+          </span>
+          <span id="engineStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <main class="flex-1 flex flex-col min-w-0 h-full bg-slate-50 dark:bg-slate-950">
+      <!-- Top Header -->
+      <header class="h-16 px-3 sm:px-5 flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Open menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="topTitle" class="text-sm sm:text-base font-semibold truncate">AI Chat</h1>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+              <span id="headerEngineLabel" class="font-medium text-emerald-600 dark:text-emerald-400">Built-in Multi-Tool AI</span>
+              <span>•</span>
+              <span id="headerModeLabel">General mode</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <select id="modeSelect" class="hidden sm:block text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
+            <option value="general">General</option>
+            <option value="concise">Concise</option>
+            <option value="planner">Planner</option>
+            <option value="coder">Coder</option>
+            <option value="tutor">Study Tutor</option>
+            <option value="writer">Content Writer</option>
+          </select>
+          <button id="autoSpeakBtn" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Toggle voice replies">
+            <i data-lucide="volume-x" class="w-4 h-4"></i>
+          </button>
+          <button id="exportChatBtn" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Export active chat">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+          <button id="themeToggleBtn" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Toggle theme">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: AI CHAT -->
+      <section id="viewChat" class="view-section flex-1 flex flex-col min-h-0">
+        <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scroll px-3 sm:px-6 py-5">
+          <div id="messagesInner" class="max-w-3xl mx-auto space-y-5"></div>
+        </div>
+        <div class="px-3 sm:px-6 pt-2 pb-3 sm:pb-4 border-t border-slate-200/70 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shrink-0">
+          <div class="max-w-3xl mx-auto space-y-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button data-prompt="Search Google for latest AI news" class="chip-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 transition">Live Search</button>
+              <button data-prompt="Add task: Review weekly goals" class="chip-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:hover:bg-emerald-950 dark:hover:text-emerald-300 border border-slate-200/70 dark:border-slate-700 transition">+ Task</button>
+              <button data-prompt="Save note: Launch checklist ideas" class="chip-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 hover:bg-amber-50 hover:text-amber-700 dark:bg-slate-800 dark:hover:bg-amber-950 dark:hover:text-amber-300 border border-slate-200/70 dark:border-slate-700 transition">+ Note</button>
+              <button data-prompt="Start a 25 minute focus timer" class="chip-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-950 dark:hover:text-indigo-300 border border-slate-200/70 dark:border-slate-700 transition">25m Timer</button>
+              <button data-prompt="Convert 10 km to miles" class="chip-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 hover:bg-sky-50 hover:text-sky-700 dark:bg-slate-800 dark:hover:bg-sky-950 dark:hover:text-sky-300 border border-slate-200/70 dark:border-slate-700 transition">Convert units</button>
+              <button data-prompt="Generate password 16" class="chip-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 hover:bg-fuchsia-50 hover:text-fuchsia-700 dark:bg-slate-800 dark:hover:bg-fuchsia-950 dark:hover:text-fuchsia-300 border border-slate-200/70 dark:border-slate-700 transition">Password</button>
+              <button data-prompt="Draft a polite follow-up email" class="chip-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 hover:bg-violet-50 hover:text-violet-700 dark:bg-slate-800 dark:hover:bg-violet-950 dark:hover:text-violet-300 border border-slate-200/70 dark:border-slate-700 transition">Draft email</button>
+            </div>
+            <form id="chatForm" class="flex items-end gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-2 focus-within:ring-2 focus-within:ring-indigo-500/40 focus-within:border-indigo-500 transition shadow-sm">
+              <input type="file" id="chatFileInput" class="hidden" multiple />
+              <button type="button" id="attachFileBtn" class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition shrink-0" title="Attach file to inspect or open in Canvas">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="micBtn" class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition shrink-0" title="Voice input">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+              </button>
+              <textarea id="chatInput" rows="1" placeholder="Ask anything: add tasks, summarize, convert units, calculate math, format JSON, start timers..." class="flex-1 bg-transparent resize-none border-0 outline-none text-sm leading-6 max-h-36 py-1.5 px-1 placeholder-slate-400 dark:placeholder-slate-500 custom-scroll"></textarea>
+              <button type="submit" id="sendBtn" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0 shadow-sm" aria-label="Send message">
+                <i data-lucide="arrow-up" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ALL TOOLS HUB -->
+      <section id="viewTools" class="view-section hidden flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight">Everything Kartik Can Do</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Jump straight into any dedicated tool or run the same task right from chat.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <button data-jump="writer" class="hub-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm hover:shadow transition text-left space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 flex items-center justify-center"><i data-lucide="pen-tool" class="w-5 h-5"></i></div>
+              <div class="font-semibold text-sm">Writing & Rewrite Studio</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Draft emails, summarize long text, polish tone (formal/friendly/concise), and count words & reading time.</p>
+            </button>
+            <button data-jump="workspace" class="hub-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 shadow-sm hover:shadow transition text-left space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-300 flex items-center justify-center"><i data-lucide="check-square" class="w-5 h-5"></i></div>
+              <div class="font-semibold text-sm">Tasks, Notes & Habits</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Track daily to-dos, filter active/completed items, save searchable notes, and check off daily habits.</p>
+            </button>
+            <button data-jump="calc" class="hub-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-500 shadow-sm hover:shadow transition text-left space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-300 flex items-center justify-center"><i data-lucide="calculator" class="w-5 h-5"></i></div>
+              <div class="font-semibold text-sm">Math, Units & Finance</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Evaluate expressions, convert length/weight/temperature, calculate loan EMI, and split bills with tip.</p>
+            </button>
+            <button data-jump="code" class="hub-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-violet-400 dark:hover:border-violet-500 shadow-sm hover:shadow transition text-left space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-300 flex items-center justify-center"><i data-lucide="code-2" class="w-5 h-5"></i></div>
+              <div class="font-semibold text-sm">Developer & Data Tools</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Format & validate JSON, encode/decode Base64, test regex live, and generate strong passwords.</p>
+            </button>
+            <button data-chat-quick="Plan a productive day for me" class="hub-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 shadow-sm hover:shadow transition text-left space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-300 flex items-center justify-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
+              <div class="font-semibold text-sm">Smart Daily Planner</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Build a prioritized schedule using your live task list with deep-work focus blocks.</p>
+            </button>
+            <button data-chat-quick="Start a 25 minute focus timer" class="hub-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-fuchsia-400 dark:hover:border-fuchsia-500 shadow-sm hover:shadow transition text-left space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-600 dark:text-fuchsia-300 flex items-center justify-center"><i data-lucide="timer" class="w-5 h-5"></i></div>
+              <div class="font-semibold text-sm">Pomodoro Focus Timer</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Run live countdown timers directly inside your chat with pause, resume, and reset controls.</p>
+            </button>
+            <button data-jump="search" class="hub-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 shadow-sm hover:shadow transition text-left space-y-2 sm:col-span-2 lg:col-span-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-300 flex items-center justify-center shrink-0"><i data-lucide="globe" class="w-5 h-5"></i></div>
+                <div>
+                  <div class="font-semibold text-sm">Real-Time Search & Multi-App Hub</div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Live instant results from Wikipedia, GitHub, Hacker News, Stack Overflow, and Dictionary — plus one-click launch to Google, YouTube, Maps, Reddit, Amazon, LinkedIn, X, and more.</p>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2B: LIVE SEARCH & APPS -->
+      <section id="viewSearch" class="view-section hidden flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight flex items-center gap-2"><i data-lucide="globe" class="w-5 h-5 text-blue-500"></i> Real-Time Search & Multi-App Hub</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Search live public sources inside Kartik or launch your query straight into Google and popular platforms.</p>
+          </div>
+
+          <!-- Unified Search Form -->
+          <form id="liveSearchForm" class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="liveSearchInput" type="text" placeholder="Search anything — AI news, React hooks, Ahmedabad, restaurants, definitions..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-blue-500/35 focus:border-blue-500 shadow-sm" />
+            </div>
+            <button type="submit" id="liveSearchBtn" class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition shrink-0 flex items-center justify-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4"></i> Search Now
+            </button>
+          </form>
+
+          <!-- One-Click External Search Launchers -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Launch Query In Google & Other Apps</span>
+              <span class="text-[11px] text-slate-400">Opens in new tab</span>
+            </div>
+            <div id="externalLaunchers" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+          </div>
+
+          <!-- Source Tabs -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="searchSourceTabs">
+            <button data-src="all" class="ssrc-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">All Live</button>
+            <button data-src="wiki" class="ssrc-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">Wikipedia</button>
+            <button data-src="github" class="ssrc-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">GitHub</button>
+            <button data-src="hn" class="ssrc-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">Hacker News</button>
+            <button data-src="so" class="ssrc-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">Stack Overflow</button>
+            <button data-src="dict" class="ssrc-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0">Dictionary</button>
+          </div>
+
+          <!-- Status Bar -->
+          <div id="liveSearchStatus" class="text-xs text-slate-500 dark:text-slate-400">Enter a topic above to fetch real-time results from Wikipedia, GitHub, Hacker News, Stack Overflow, and Dictionary.</div>
+
+          <!-- Live Results Grid -->
+          <div id="liveSearchResults" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2C: CANVAS STUDIO (Split Editor + Live Preview) -->
+      <section id="viewCanvas" class="view-section hidden flex-1 flex flex-col min-h-0 p-3 sm:p-4 gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 class="text-base font-semibold flex items-center gap-2"><i data-lucide="file-code-2" class="w-4 h-4 text-indigo-500"></i> Kartik Canvas</h2>
+            <select id="canvasMode" class="text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 outline-none cursor-pointer">
+              <option value="html">HTML / Live Web App</option>
+              <option value="md">Document / Markdown</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="canvasSampleBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Load Sample</button>
+            <button id="canvasSaveFileBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition">Save to My Files</button>
+            <button id="canvasCopyBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Copy</button>
+            <button id="canvasDownloadBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition">Download</button>
+          </div>
+        </div>
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3 min-h-0">
+          <div class="flex flex-col min-h-[260px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-3.5 py-2 border-b border-slate-100 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+              <span>Editor</span>
+              <span id="canvasCharCount">0 chars</span>
+            </div>
+            <textarea id="canvasEditor" spellcheck="false" class="flex-1 w-full p-3.5 bg-transparent font-mono text-xs leading-relaxed outline-none resize-none custom-scroll"></textarea>
+          </div>
+          <div class="flex flex-col min-h-[260px] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-3.5 py-2 border-b border-slate-100 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live Preview</div>
+            <iframe id="canvasIframe" sandbox="allow-scripts" class="flex-1 w-full bg-white"></iframe>
+            <div id="canvasDocPreview" class="hidden flex-1 p-5 overflow-y-auto custom-scroll prose-msg text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2D: PLUGINS & ALL AI HUB -->
+      <section id="viewPlugins" class="view-section hidden flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto space-y-6">
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight flex items-center gap-2"><i data-lucide="puzzle" class="w-5 h-5 text-violet-500"></i> Plugins & All AI Directory</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Toggle Kartik extensions on or off, check live weather, or jump into any major AI platform with one click.</p>
+          </div>
+
+          <!-- Active Extensions Grid -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kartik Extensions & Plugins</h3>
+            <div id="pluginsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Live Weather Plugin Widget -->
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-sky-500/10 via-blue-500/5 to-indigo-500/10 border border-sky-200/80 dark:border-sky-800/60 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-semibold text-sm"><i data-lucide="cloud-sun" class="w-4 h-4 text-sky-500"></i> Live Weather Plugin</div>
+              <form id="weatherForm" class="flex gap-1.5">
+                <input id="weatherCityInput" type="text" value="Ahmedabad" placeholder="City name..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs outline-none w-36 sm:w-44" />
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Check</button>
+              </form>
+            </div>
+            <div id="weatherOutput" class="text-xs text-slate-600 dark:text-slate-300">Click Check to load real-time temperature, wind, and conditions.</div>
+          </div>
+
+          <!-- All AI Platforms Directory -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">All AI Platforms Launcher</h3>
+              <span class="text-[11px] text-slate-400">Opens official web app in new tab</span>
+            </div>
+            <div id="allAiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2E: MY FILES & DOCS -->
+      <section id="viewFiles" class="view-section hidden flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-semibold tracking-tight flex items-center gap-2"><i data-lucide="folder-open" class="w-5 h-5 text-indigo-500"></i> My Files & Documents</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Upload, organize, preview, edit, and download your files, images, PDFs, and Canvas documents.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="file" id="filesUploadInput" class="hidden" multiple />
+              <button id="filesUploadBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="upload" class="w-4 h-4"></i> Upload Files
+              </button>
+              <button id="filesNewDocBtn" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="file-plus" class="w-4 h-4"></i> New Doc
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="filesSearchInput" type="text" placeholder="Search your files & documents..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="filesFilterTabs">
+              <button data-ff="all" class="ff-btn px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0">All</button>
+              <button data-ff="doc" class="ff-btn px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0">Docs</button>
+              <button data-ff="code" class="ff-btn px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0">Code / HTML</button>
+              <button data-ff="image" class="ff-btn px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0">Images</button>
+              <button data-ff="other" class="ff-btn px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0">PDF / Other</button>
+            </div>
+          </div>
+
+          <div id="filesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+          <div class="text-[11px] text-slate-400 dark:text-slate-500 pt-1">
+            Tip: For privacy, browsers only show files you upload or save here. All file types (PDF, images, docs, CSV, code) are supported.
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: WRITING STUDIO -->
+      <section id="viewWriter" class="view-section hidden flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto space-y-5">
+          <div>
+            <h2 class="text-xl font-semibold tracking-tight">Writing & Content Studio</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Transform text locally or send it straight to Kartik Chat with one click.</p>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Input Text / Topic</label>
+                <span id="writerStats" class="text-[11px] text-slate-400">0 words • 0 chars</span>
+              </div>
+              <textarea id="writerInput" rows="8" placeholder="Paste text to summarize/rewrite, or type a topic like 'Project update email'..." class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30 resize-none custom-scroll"></textarea>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button data-waction="summarize" class="waction-btn px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">Summarize</button>
+                <button data-waction="formal" class="waction-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">Formal Tone</button>
+                <button data-waction="friendly" class="waction-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">Friendly Tone</button>
+                <button data-waction="bullets" class="waction-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">Bullet Points</button>
+                <button data-waction="email" class="waction-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">Draft Email</button>
+                <button data-waction="outline" class="waction-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">Blog Outline</button>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Output</label>
+                <div class="flex gap-2">
+                  <button id="writerSaveNoteBtn" class="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline">Save to Notes</button>
+                  <button id="writerCopyBtn" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Copy</button>
+                </div>
+              </div>
+              <textarea id="writerOutput" rows="8" readonly placeholder="Your generated output will appear here..." class="flex-1 w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm outline-none resize-none custom-scroll"></textarea>
+              <button id="writerAskAIBtn" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-white text-xs font-semibold transition">Send to AI Chat for deeper refinement</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: MATH, UNITS & FINANCE -->
+      <section id="viewCalc" class="view-section hidden flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Unit Converter -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-semibold text-base flex items-center gap-2"><i data-lucide="arrow-left-right" class="w-4 h-4 text-sky-500"></i> Unit Converter</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <select id="unitCategory" class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none">
+                <option value="length">Length (km, mi, m, ft, in, cm)</option>
+                <option value="weight">Weight (kg, lb, g, oz)</option>
+                <option value="temp">Temperature (C, F, K)</option>
+              </select>
+              <input id="unitValue" type="number" value="10" step="any" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+              <select id="unitFrom" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none"></select>
+              <div class="flex items-center justify-center text-xs text-slate-400 col-span-2">converts to</div>
+              <div id="unitResult" class="px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200 font-semibold text-sm flex items-center">—</div>
+              <select id="unitTo" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none"></select>
+            </div>
+          </div>
+
+          <!-- Quick Expression Calculator -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-semibold text-base flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-indigo-500"></i> Smart Calculator</h3>
+            <input id="calcExprInput" type="text" placeholder="e.g. (2500 * 1.18) / 12" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            <div class="p-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60 flex items-center justify-between">
+              <span class="text-xs text-indigo-700 dark:text-indigo-300 font-medium">Result</span>
+              <span id="calcExprResult" class="text-xl font-bold font-mono text-indigo-900 dark:text-indigo-100">0</span>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button data-cexpr="15% of 2400" class="cexpr-chip text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">15% of 2400</button>
+              <button data-cexpr="(1250 * 18) / 100" class="cexpr-chip text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">18% tax on 1250</button>
+              <button data-cexpr="365 * 24 * 60" class="cexpr-chip text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Minutes in year</button>
+            </div>
+          </div>
+
+          <!-- Loan / EMI Calculator -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-semibold text-base flex items-center gap-2"><i data-lucide="landmark" class="w-4 h-4 text-emerald-500"></i> Loan / EMI Estimator</h3>
+            <div class="grid grid-cols-3 gap-2.5 text-xs">
+              <label class="space-y-1">
+                <span class="text-slate-500">Principal</span>
+                <input id="emiPrincipal" type="number" value="500000" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-slate-500">Rate (% / yr)</span>
+                <input id="emiRate" type="number" value="9.5" step="0.1" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-slate-500">Months</span>
+                <input id="emiMonths" type="number" value="36" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/50">
+                <div class="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase">Monthly</div>
+                <div id="emiMonthly" class="font-bold text-sm mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
+                <div class="text-[10px] text-slate-500 uppercase">Interest</div>
+                <div id="emiInterest" class="font-bold text-sm mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
+                <div class="text-[10px] text-slate-500 uppercase">Total</div>
+                <div id="emiTotal" class="font-bold text-sm mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tip & Bill Splitter -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-semibold text-base flex items-center gap-2"><i data-lucide="receipt" class="w-4 h-4 text-amber-500"></i> Bill & Tip Splitter</h3>
+            <div class="grid grid-cols-3 gap-2.5 text-xs">
+              <label class="space-y-1">
+                <span class="text-slate-500">Bill Total</span>
+                <input id="tipBill" type="number" value="1800" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-slate-500">Tip (%)</span>
+                <input id="tipPct" type="number" value="10" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-slate-500">People</span>
+                <input id="tipPeople" type="number" value="3" min="1" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/50">
+                <div class="text-[10px] text-amber-700 dark:text-amber-300 uppercase">Per Person</div>
+                <div id="tipPerPerson" class="font-bold text-sm mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
+                <div class="text-[10px] text-slate-500 uppercase">Total w/ Tip</div>
+                <div id="tipGrandTotal" class="font-bold text-sm mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DEV UTILITIES -->
+      <section id="viewCode" class="view-section hidden flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- JSON Formatter -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-base flex items-center gap-2"><i data-lucide="braces" class="w-4 h-4 text-violet-500"></i> JSON Formatter</h3>
+              <span id="jsonStatus" class="text-[11px] font-medium text-slate-400">Ready</span>
+            </div>
+            <textarea id="jsonInput" rows="7" placeholder='{"name":"Kartik","tasks":["chat","code","plan"]}' class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs outline-none resize-none custom-scroll"></textarea>
+            <div class="flex gap-2">
+              <button id="jsonFormatBtn" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">Format</button>
+              <button id="jsonMinifyBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-medium">Minify</button>
+              <button id="jsonCopyBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-medium ml-auto">Copy</button>
+            </div>
+          </div>
+
+          <!-- Password Generator -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-semibold text-base flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-fuchsia-500"></i> Password Generator</h3>
+            <div class="flex items-center gap-2">
+              <input id="pwOutput" type="text" readonly class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm outline-none" />
+              <button id="pwCopyBtn" class="px-3 py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-semibold">Copy</button>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span>Length: <strong id="pwLenLabel">16</strong></span>
+                <input id="pwLen" type="range" min="8" max="40" value="16" class="w-44 accent-fuchsia-600" />
+              </div>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <label class="flex items-center gap-1.5"><input id="pwUpper" type="checkbox" checked class="accent-fuchsia-600" /> Uppercase</label>
+                <label class="flex items-center gap-1.5"><input id="pwNums" type="checkbox" checked class="accent-fuchsia-600" /> Numbers</label>
+                <label class="flex items-center gap-1.5"><input id="pwSyms" type="checkbox" checked class="accent-fuchsia-600" /> Symbols</label>
+              </div>
+            </div>
+            <button id="pwGenBtn" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition">Generate New Password</button>
+          </div>
+
+          <!-- Base64 Encoder / Decoder -->
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 lg:col-span-2">
+            <h3 class="font-semibold text-base flex items-center gap-2"><i data-lucide="binary" class="w-4 h-4 text-emerald-500"></i> Base64 Encoder / Decoder</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <textarea id="b64Input" rows="4" placeholder="Enter plain text or Base64 string..." class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs outline-none resize-none"></textarea>
+              <textarea id="b64Output" rows="4" readonly placeholder="Result appears here..." class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 font-mono text-xs outline-none resize-none"></textarea>
+            </div>
+            <div class="flex gap-2">
+              <button id="b64EncodeBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Encode</button>
+              <button id="b64DecodeBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-medium">Decode</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: WORKSPACE (TASKS, NOTES & HABITS) -->
+      <section id="viewWorkspace" class="view-section hidden flex-1 overflow-y-auto custom-scroll p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Tasks -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="check-square" class="w-4 h-4 text-emerald-500"></i> Tasks</h3>
+              <button id="clearDoneBtn" class="text-[11px] text-slate-400 hover:text-rose-500">Clear done</button>
+            </div>
+            <form id="addTaskForm" class="flex gap-1.5">
+              <input id="newTaskInput" type="text" placeholder="Add a task..." class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Add</button>
+            </form>
+            <div class="flex gap-1 text-[11px]" id="taskFilters">
+              <button data-filter="all" class="filter-btn px-2 py-0.5 rounded-md font-medium">All</button>
+              <button data-filter="active" class="filter-btn px-2 py-0.5 rounded-md font-medium">Active</button>
+              <button data-filter="done" class="filter-btn px-2 py-0.5 rounded-md font-medium">Done</button>
+            </div>
+            <div id="tasksList" class="space-y-1.5 max-h-96 overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <!-- Notes -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col space-y-3">
+            <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="sticky-note" class="w-4 h-4 text-amber-500"></i> Quick Notes</h3>
+            <form id="addNoteForm" class="space-y-1.5">
+              <textarea id="newNoteInput" rows="2" placeholder="Write a note..." class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none resize-none"></textarea>
+              <button type="submit" class="w-full py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">Save note</button>
+            </form>
+            <input id="noteSearchInput" type="text" placeholder="Search notes..." class="px-3 py-1.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+            <div id="notesList" class="space-y-2 max-h-80 overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <!-- Daily Habits -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="flame" class="w-4 h-4 text-orange-500"></i> Daily Habits</h3>
+              <span id="habitProgress" class="text-[11px] font-semibold text-orange-600 dark:text-orange-400">0/0</span>
+            </div>
+            <form id="addHabitForm" class="flex gap-1.5">
+              <input id="newHabitInput" type="text" placeholder="New daily habit..." class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+              <button type="submit" class="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold">Add</button>
+            </form>
+            <div id="habitsList" class="space-y-1.5 max-h-96 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- File Preview Modal -->
+    <div id="filePreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4">
+      <div class="w-full max-w-3xl max-h-[85vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <div class="min-w-0">
+            <h3 id="fpTitle" class="font-semibold text-sm truncate">File Preview</h3>
+            <p id="fpMeta" class="text-[11px] text-slate-400"></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="fpOpenCanvasBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Edit in Canvas</button>
+            <button id="fpDownloadBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-medium">Download</button>
+            <button id="fpCloseBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <div id="fpBody" class="flex-1 overflow-auto p-4 custom-scroll"></div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+          <h2 class="font-semibold text-base">Assistant Settings</h2>
+          <button id="closeSettingsBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="p-5 space-y-4 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Your Name</label>
+            <input id="userNameInput" type="text" placeholder="e.g. Alex" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">AI Engine</label>
+            <select id="engineSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none">
+              <option value="builtin">Built-in Multi-Tool AI (no key needed)</option>
+              <option value="gemini">Connect Gemini API Key (full open-ended AI)</option>
+            </select>
+          </div>
+          <div id="apiKeySection" class="hidden space-y-2 p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60">
+            <label class="block text-xs font-medium text-indigo-800 dark:text-indigo-200">Gemini API Key (stored only in your browser)</label>
+            <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-xs outline-none" />
+            <label class="block text-[11px] font-medium text-indigo-800 dark:text-indigo-200 pt-1">Model Name</label>
+            <input id="apiModelInput" type="text" placeholder="gemini-2.0-flash" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-xs font-mono outline-none" />
+            <p class="text-[11px] text-indigo-700/80 dark:text-indigo-300/80">Uses the <code class="font-mono">x-goog-api-key</code> header + Google Search grounding. Built-in tools always run locally.</p>
+          </div>
+          <div class="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800">
+            <button id="clearAllDataBtn" class="text-xs font-medium text-rose-600 hover:text-rose-700">Clear all saved data</button>
+            <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+      <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-5 space-y-4">
+        <h3 id="confirmTitle" class="font-semibold text-base">Confirm</h3>
+        <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-300"></p>
+        <div class="flex justify-end gap-2">
+          <button id="confirmCancelBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button id="confirmOkBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 items-center pointer-events-none"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'nova_ai_suite_v2';
+      const VIEW_TITLES = {
+        chat: 'AI Chat',
+        tools: 'All Tools Hub',
+        search: 'Live Search & Apps',
+        canvas: 'Kartik Canvas',
+        plugins: 'Plugins & All AI',
+        files: 'My Files & Docs',
+        writer: 'Writing Studio',
+        calc: 'Math & Converters',
+        code: 'Dev Utilities',
+        workspace: 'Tasks, Notes & Habits'
+      };
+      const MODE_LABELS = { general: 'General mode', concise: 'Concise mode', planner: 'Planner mode', coder: 'Coder mode', tutor: 'Study Tutor', writer: 'Content Writer' };
+
+      const defaultState = {
+        theme: 'light',
+        view: 'chat',
+        mode: 'general',
+        autoSpeak: false,
+        userName: '',
+        engine: 'builtin',
+        apiKey: '',
+        apiModel: 'gemini-2.0-flash',
+        activeChatId: null,
+        taskFilter: 'all',
+        chats: [],
+        tasks: [],
+        notes: [],
+        habits: [
+          { id: 'h1', title: 'Drink 2L water', done: false },
+          { id: 'h2', title: '30 min deep focus', done: false },
+          { id: 'h3', title: 'Review tomorrow’s plan', done: false }
+        ]
+      };
+
+      let state = loadState();
+      let isTyping = false;
+      let activeTimers = {};
+      let confirmCallback = null;
+      let recognition = null;
+      let isRecording = false;
+
+      function uid(prefix = 'id') { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return { ...defaultState, ...JSON.parse(raw) };
+        } catch (e) {}
+        return { ...defaultState };
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      function ensureActiveChat() {
+        if (!state.chats.length) {
+          const c = { id: uid('chat'), title: 'New Conversation', createdAt: Date.now(), messages: [] };
+          state.chats.unshift(c);
+          state.activeChatId = c.id;
+          saveState();
+        } else if (!state.chats.some(c => c.id === state.activeChatId)) {
+          state.activeChatId = state.chats[0].id;
+        }
+      }
+      function getActiveChat() { return state.chats.find(c => c.id === state.activeChatId) || state.chats[0]; }
+      function refreshIcons() { if (window.lucide && window.lucide.createIcons) window.lucide.createIcons(); }
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function formatTime(ts) { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+      function formatDuration(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60), r = s % 60, h = Math.floor(m / 60);
+        return h > 0 ? `${h}:${String(m % 60).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function showToast(text, type = 'info') {
+        const el = document.createElement('div');
+        const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900';
+        el.className = `pointer-events-auto px-3.5 py-2 rounded-xl text-xs font-medium shadow-lg transition-all duration-200 ${cls}`;
+        el.textContent = text;
+        document.getElementById('toastContainer').appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2300);
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied!', 'success')).catch(() => fallbackCopy(text));
+        } else fallbackCopy(text);
+      }
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          showToast('Copied!', 'success');
+        } catch (e) { showToast('Copy failed', 'error'); }
+      }
+
+      function speakText(text) {
+        if (!('speechSynthesis' in window)) return showToast('Voice playback unavailable', 'error');
+        window.speechSynthesis.cancel();
+        const plain = text.replace(/```[\s\S]*?```/g, 'Code omitted.').replace(/[*_`#]/g, '');
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(plain));
+      }
+
+      function renderMarkdown(text) {
+        const blocks = [];
+        let s = String(text).replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          blocks.push({ lang: lang || 'text', code: code.replace(/\n$/, '') });
+          return `%%CB_${blocks.length - 1}%%`;
+        });
+        s = escapeHtml(s)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/`([^`\n]+)`/g, '<code class="inline-code bg-slate-200/70 dark:bg-slate-700/80 text-indigo-700 dark:text-indigo-200">$1</code>')
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline hover:opacity-80">$1</a>');
+        const lines = s.split('\n');
+        let html = '', inUl = false, inOl = false;
+        const close = () => { if (inUl) { html += '</ul>'; inUl = false; } if (inOl) { html += '</ol>'; inOl = false; } };
+        for (const raw of lines) {
+          const line = raw.trim();
+          const m = line.match(/^%%CB_(\d+)%%$/);
+          if (m) {
+            close();
+            const b = blocks[Number(m[1])];
+            html += `<div class="my-2 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900 text-slate-100">
+              <div class="flex items-center justify-between px-3 py-1.5 bg-slate-800 text-[11px] text-slate-300">
+                <span class="font-mono">${escapeHtml(b.lang)}</span>
+                <button type="button" data-copy-code="${encodeURIComponent(b.code)}" class="copy-code-btn hover:text-white">Copy</button>
+              </div>
+              <pre class="p-3 overflow-x-auto text-xs font-mono leading-relaxed"><code>${escapeHtml(b.code)}</code></pre>
+            </div>`;
+            continue;
+          }
+          if (!line) { close(); continue; }
+          if (/^[-*]\s+/.test(line)) {
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inUl) { html += '<ul>'; inUl = true; }
+            html += `<li>${line.replace(/^[-*]\s+/, '')}</li>`;
+          } else if (/^\d+\.\s+/.test(line)) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (!inOl) { html += '<ol>'; inOl = true; }
+            html += `<li>${line.replace(/^\d+\.\s+/, '')}</li>`;
+          } else { close(); html += `<p>${line}</p>`; }
+        }
+        close();
+        return html;
+      }
+
+      // ---- Safe Math Parser ----
+      function safeEval(expr) {
+        const cleaned = expr.replace(/[^0-9+\-*/().%\s]/g, '').trim();
+        if (!cleaned || !/[0-9]/.test(cleaned)) return null;
+        const pct = cleaned.match(/^(-?\d+(?:\.\d+)?)\s*%\s*$/);
+        if (pct) return Number(pct[1]) / 100;
+        const tokens = cleaned.match(/(\d+(?:\.\d+)?|\.\d+|[+\-*/()%])/g);
+        if (!tokens || tokens.join('').length !== cleaned.replace(/\s+/g, '').length) return null;
+        let pos = 0;
+        const peek = () => tokens[pos], next = () => tokens[pos++];
+        function parseExpr() {
+          let left = parseTerm();
+          while (peek() === '+' || peek() === '-') {
+            const op = next(), right = parseTerm();
+            left = op === '+' ? left + right : left - right;
+          }
+          return left;
+        }
+        function parseTerm() {
+          let left = parseFactor();
+          while (peek() === '*' || peek() === '/' || peek() === '%') {
+            const op = next(), right = parseFactor();
+            if (op === '*') left *= right;
+            else if (op === '/') { if (right === 0) throw new Error('div0'); left /= right; }
+            else left %= right;
+          }
+          return left;
+        }
+        function parseFactor() {
+          const t = peek();
+          if (t === '+' || t === '-') { next(); return t === '-' ? -parseFactor() : parseFactor(); }
+          if (t === '(') { next(); const v = parseExpr(); if (next() !== ')') throw new Error('paren'); return v; }
+          if (t !== undefined && /^\d*\.?\d+$/.test(t)) { next(); return Number(t); }
+          throw new Error('bad');
+        }
+        try {
+          const r = parseExpr();
+          return (pos === tokens.length && Number.isFinite(r)) ? Math.round(r * 1e6) / 1e6 : null;
+        } catch { return null; }
+      }
+
+      // ---- Unit Conversion Logic ----
+      const UNIT_DEFS = {
+        length: { m: 1, km: 1000, cm: 0.01, mi: 1609.344, ft: 0.3048, in: 0.0254 },
+        weight: { kg: 1, g: 0.001, lb: 0.45359237, oz: 0.028349523 },
+        temp: { C: 'C', F: 'F', K: 'K' }
+      };
+      function convertUnitValue(cat, val, from, to) {
+        if (!Number.isFinite(val)) return null;
+        if (cat === 'temp') {
+          let c = val;
+          if (from === 'F') c = (val - 32) * 5 / 9;
+          if (from === 'K') c = val - 273.15;
+          if (to === 'C') return c;
+          if (to === 'F') return c * 9 / 5 + 32;
+          return c + 273.15;
+        }
+        const table = UNIT_DEFS[cat];
+        if (!table || !table[from] || !table[to]) return null;
+        return (val * table[from]) / table[to];
+      }
+
+      // ---- Password Generator ----
+      function makePassword(len = 16, upper = true, nums = true, syms = true) {
+        let chars = 'abcdefghijklmnopqrstuvwxyz';
+        if (upper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        if (nums) chars += '0123456789';
+        if (syms) chars += '!@#$%^&*()-_=+[]{}?';
+        let out = '';
+        const arr = new Uint32Array(len);
+        if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+        else for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 1e9);
+        for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+        return out;
+      }
+
+      // ---- Writer Transform Engine ----
+      function transformText(action, raw) {
+        const text = raw.trim();
+        if (!text) return 'Please enter some text or a topic first.';
+        const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+        if (action === 'summarize') {
+          if (sentences.length <= 2) return `Summary: ${text}`;
+          return `Summary (${sentences.length} sentences -> 2 key points):\n- ${sentences[0]}\n- ${sentences[sentences.length - 1]}`;
+        }
+        if (action === 'formal') {
+          return text
+            .replace(/\bcan't\b/gi, 'cannot').replace(/\bwon't\b/gi, 'will not')
+            .replace(/\bdon't\b/gi, 'do not').replace(/\bhey\b/gi, 'Hello')
+            .replace(/\bthanks\b/gi, 'Thank you') + '\n\nPlease let me know if you need any further details.';
+        }
+        if (action === 'friendly') {
+          return `Hey! Just wanted to share this:\n\n${text}\n\nLet me know what you think—happy to help anytime!`;
+        }
+        if (action === 'bullets') {
+          return sentences.map(s => `- ${s.replace(/^[-*]\s*/, '')}`).join('\n');
+        }
+        if (action === 'email') {
+          return `Subject: Regarding ${text.slice(0, 42)}${text.length > 42 ? '...' : ''}\n\nHi [Name],\n\nI'm writing regarding ${text}.\n\nPlease let me know your thoughts and next steps.\n\nBest regards,\n${state.userName || '[Your Name]'}`;
+        }
+        if (action === 'outline') {
+          return `# ${text.slice(0, 60)}\n\n1. Introduction — Why this matters\n2. Key Concept / Background\n3. Step-by-Step Practical Guide\n4. Common Pitfalls & Tips\n5. Summary & Next Steps`;
+        }
+        return text;
+      }
+
+      // ---- Built-in Multi-Tool AI Router ----
+      async function runBuiltInAI(raw) {
+        const text = raw.trim();
+        const lower = text.toLowerCase();
+        const nameTag = state.userName ? `, ${state.userName}` : '';
+
+        // Tasks
+        const taskM = text.match(/^(?:add\s+(?:a\s+)?task|remind\s+me\s+to|todo|to-do)\s*[:\-]?\s*(.+)$/i);
+        if (taskM && taskM[1].trim()) {
+          const title = taskM[1].trim();
+          state.tasks.unshift({ id: uid('t'), title, done: false, createdAt: Date.now() });
+          saveState(); renderTasks(); updateBadges();
+          return { text: `Added **${title}** to your Tasks.`, actionCard: { type: 'task', title } };
+        }
+        if (/^(show|list|my)\s+(my\s+)?tasks\b|^tasks$/.test(lower)) {
+          if (!state.tasks.length) return { text: 'No tasks yet. Try `Add task: Call client at 4 PM`.' };
+          return { text: `**Your Tasks (${state.tasks.filter(t => !t.done).length} active):**\n` + state.tasks.slice(0, 10).map(t => `- ${t.done ? '[Done] ' : ''}${t.title}`).join('\n') };
+        }
+
+        // Notes
+        const noteM = text.match(/^(?:save\s+(?:a\s+)?note|add\s+(?:a\s+)?note|note)\s*[:\-]\s*(.+)$/i);
+        if (noteM && noteM[1].trim()) {
+          const content = noteM[1].trim();
+          state.notes.unshift({ id: uid('n'), content, createdAt: Date.now() });
+          saveState(); renderNotes(); updateBadges();
+          return { text: `Saved note to your **Workspace**.`, actionCard: { type: 'note', title: content } };
+        }
+        if (/^(show|list|my)\s+(my\s+)?notes\b|^notes$/.test(lower)) {
+          if (!state.notes.length) return { text: 'No notes yet. Try `Save note: App launch ideas`.' };
+          return { text: `**Your Notes (${state.notes.length}):**\n` + state.notes.slice(0, 8).map(n => `- ${n.content}`).join('\n') };
+        }
+
+        // Timer
+        const tmrM = lower.match(/(\d+)\s*(s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hrs|hour|hours)\s*(?:focus\s+)?timer/i)
+          || lower.match(/timer\s+(?:for\s+)?(\d+)\s*(s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hrs|hour|hours)/i);
+        if (tmrM) {
+          const n = Math.max(1, parseInt(tmrM[1], 10));
+          const u = tmrM[2].toLowerCase();
+          const sec = Math.min(86400, u.startsWith('h') ? n * 3600 : u.startsWith('m') ? n * 60 : n);
+          const label = u.startsWith('h') ? `${n} hr` : u.startsWith('m') ? `${n} min` : `${n} sec`;
+          return { text: `Started a **${label}** countdown timer.`, timer: { id: uid('tmr'), total: sec, remaining: sec, label: `${label} Timer` } };
+        }
+
+        // Password generator
+        const pwM = lower.match(/generate\s+password(?:\s+(\d+))?/);
+        if (pwM) {
+          const len = Math.min(40, Math.max(8, parseInt(pwM[1] || '16', 10)));
+          const pw = makePassword(len, true, true, true);
+          return { text: `Here's a secure **${len}-character** password:\n\`\`\`text\n${pw}\n\`\`\`` };
+        }
+
+        // Unit converter ("convert 10 km to miles")
+        const convM = lower.match(/convert\s+(-?\d+(?:\.\d+)?)\s*(km|mi|miles|m|ft|in|cm|kg|lb|lbs|g|oz|c|f|k)\s+(?:to|in)\s+(km|mi|miles|m|ft|in|cm|kg|lb|lbs|g|oz|c|f|k)/);
+        if (convM) {
+          const norm = u => u === 'miles' ? 'mi' : u === 'lbs' ? 'lb' : ['c','f','k'].includes(u) ? u.toUpperCase() : u;
+          const val = Number(convM[1]), from = norm(convM[2]), to = norm(convM[3]);
+          const cat = ['C','F','K'].includes(from) ? 'temp' : UNIT_DEFS.length[from] ? 'length' : 'weight';
+          const res = convertUnitValue(cat, val, from, to);
+          if (res !== null) return { text: `**${val} ${from}** = **${(Math.round(res * 10000) / 10000).toLocaleString()} ${to}**` };
+        }
+
+        // JSON format in chat
+        const jsonM = text.match(/^(?:format|prettify)\s+json\s*[:\-]?\s*([\s\S]+)$/i);
+        if (jsonM) {
+          try {
+            const pretty = JSON.stringify(JSON.parse(jsonM[1]), null, 2);
+            return { text: `Valid JSON formatted:\n\`\`\`json\n${pretty}\n\`\`\`` };
+          } catch (e) {
+            return { text: `Invalid JSON: \`${e.message}\`` };
+          }
+        }
+
+        // Summarize / rewrite in chat
+        const sumM = text.match(/^summarize\s*[:\-]\s*([\s\S]+)$/i);
+        if (sumM) return { text: transformText('summarize', sumM[1]) };
+        const rwM = text.match(/^rewrite\s+(formal|friendly|bullets)\s*[:\-]\s*([\s\S]+)$/i);
+        if (rwM) return { text: transformText(rwM[1].toLowerCase(), rwM[2]) };
+
+        // Word count
+        const wcM = text.match(/^count\s+words\s*[:\-]\s*([\s\S]+)$/i);
+        if (wcM) {
+          const body = wcM[1].trim();
+          const words = body ? body.split(/\s+/).length : 0;
+          return { text: `**${words} words**, **${body.length} characters** (~${Math.max(1, Math.ceil(words / 200))} min read).` };
+        }
+
+        // Percentage math
+        const pctM = lower.match(/(-?\d+(?:\.\d+)?)\s*%\s*of\s*(-?\d+(?:\.\d+)?)/);
+        if (pctM) {
+          const p = Number(pctM[1]), b = Number(pctM[2]);
+          return { text: `**${p}% of ${b}** = **${(Math.round((p / 100) * b * 1e6) / 1e6).toLocaleString()}**` };
+        }
+
+        // Arithmetic
+        const calcStrip = text.replace(/^(?:calculate|compute|solve|what(?:'s| is))\s+/i, '').replace(/\?$/, '').trim();
+        if (/^[0-9+\-*/().%\s]+$/.test(calcStrip) && /[+\-*/%]/.test(calcStrip)) {
+          const val = safeEval(calcStrip);
+          if (val !== null) return { text: `\`${calcStrip}\` = **${val.toLocaleString()}**` };
+        }
+
+        // Date/time
+        if (/\b(what time|current time|today's date|what day)\b/.test(lower)) {
+          const now = new Date();
+          return { text: `It's **${now.toLocaleTimeString()}** on **${now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}**.` };
+        }
+
+        // Plan day
+        if (/\b(plan|schedule)\b.*\bday\b/.test(lower)) {
+          const active = state.tasks.filter(t => !t.done).slice(0, 3);
+          const list = active.length ? active.map((t, i) => `${i + 1}. **${t.title}**`).join('\n') : '1. Complete your top priority first\n2. Batch messages & emails\n3. Plan tomorrow before wrapping up';
+          return { text: `**Today's Focus Plan${nameTag}:**\n${list}\n\n- **90m Deep Work:** Single task, no distractions\n- **10m Break:** Hydrate & stretch\n- **30m Admin:** Emails, tasks, and quick replies` };
+        }
+
+        // Draft email
+        if (/\b(draft|write)\b.*\b(email|message|reply)\b/.test(lower)) {
+          return { text: `\`\`\`text\n${transformText('email', text.replace(/^(draft|write)\s+(an?\s+)?/i, ''))}\n\`\`\`` };
+        }
+
+        // Real-time search command routing
+        const searchCmd = text.match(/^(?:search|google|look\s+up|find|wiki|wikipedia|youtube|reddit|github|maps|define)\s+(?:google|youtube|reddit|github|maps|wikipedia|wiki|stack\s*overflow|on\s+google|on\s+youtube)?\s*(?:for|about)?\s*(.+)$/i);
+        if (searchCmd && searchCmd[1].trim() && !/^(my\s+)?(tasks|notes)\b/i.test(searchCmd[1].trim())) {
+          const q = searchCmd[1].trim();
+          const platformKey = /youtube/i.test(text) ? 'youtube'
+            : /maps/i.test(text) ? 'maps'
+            : /reddit/i.test(text) ? 'reddit'
+            : /github/i.test(text) ? 'github'
+            : /wiki/i.test(text) ? 'wikipedia'
+            : /stack/i.test(text) ? 'stackoverflow'
+            : /define/i.test(text) ? 'dict'
+            : 'google';
+          setTimeout(() => {
+            const inp = document.getElementById('liveSearchInput');
+            if (inp) inp.value = q;
+            setView('search');
+            if (platformKey === 'dict') setSearchSource('dict');
+            else if (platformKey === 'github') setSearchSource('github');
+            else if (platformKey === 'wikipedia') setSearchSource('wiki');
+            else if (platformKey === 'stackoverflow') setSearchSource('so');
+            else setSearchSource('all');
+            runLiveSearch(q);
+          }, 120);
+          const launchUrl = getExternalSearchUrl(platformKey === 'dict' ? 'google' : platformKey, q);
+          return {
+            text: `Opening **Live Search & Apps** for **${q}** and pulling real-time results from public sources. You can also jump directly to [Search on ${platformKey.charAt(0).toUpperCase() + platformKey.slice(1)}](${launchUrl}) or use any launcher card inside the hub.`
+          };
+        }
+
+        // Greeting
+        if (/^(hi|hello|hey|namaste|good morning|good afternoon|good evening)\b/.test(lower)) {
+          return { text: `Hey${nameTag}! I'm Kartik—your all-in-one AI assistant. I can handle **tasks, notes, timers, math, unit conversions, JSON formatting, passwords, summaries, and email drafts** right here, or switch to the **All Tools Hub** in the sidebar!` };
+        }
+
+        // Live Weather inside chat ("weather in Ahmedabad")
+        const weatherM = text.match(/weather\s+(?:in|at|for)\s+([a-zA-Z\s]+)/i);
+        if (weatherM) {
+          const city = weatherM[1].trim();
+          try {
+            const gRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&format=json`);
+            const geo = await gRes.json();
+            const place = geo?.results?.[0];
+            if (place) {
+              const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`);
+              const w = await wRes.json();
+              const c = w?.current;
+              if (c) {
+                return { text: `**Live Weather in ${place.name}${place.country ? ', ' + place.country : ''}:**\n- **Temperature:** ${c.temperature_2m}°C\n- **Humidity:** ${c.relative_humidity_2m}%\n- **Wind:** ${c.wind_speed_10m} km/h` };
+              }
+            }
+          } catch {}
+          return { text: `I couldn't fetch live weather for **${city}** right now. You can also try the **Live Weather Plugin** inside **Plugins & All AI**.` };
+        }
+
+        // Quick navigation commands in chat
+        if (/^(open|show|go to)\s+(canvas|studio)$/i.test(text)) { setView('canvas'); return { text: 'Opened **Kartik Canvas** for you.' }; }
+        if (/^(open|show|go to)\s+(my\s+)?(files|docs|documents)$/i.test(text)) { setView('files'); return { text: 'Opened **My Files & Docs**.' }; }
+        if (/^(open|show|go to)\s+(plugins|all ai|extensions)$/i.test(text)) { setView('plugins'); return { text: 'Opened **Plugins & All AI**.' }; }
+        if (/^(open|show|go to)\s+(live\s+)?search$/i.test(text)) { setView('search'); return { text: 'Opened **Live Search & Apps**.' }; }
+
+        // Casual conversation / jokes / quotes / identity
+        if (/\b(who are you|your name|what is your name)\b/.test(lower)) {
+          return { text: `I'm **Kartik**, your all-in-one personal AI assistant! I can answer questions live, check weather, search the web, manage tasks/notes/files, run timers, convert units, format JSON, and draft emails.` };
+        }
+        if (/\b(how are you)\b/.test(lower)) {
+          return { text: `Doing great${nameTag} and ready to help! What should we tackle first?` };
+        }
+        if (/\b(tell me a joke|joke|make me laugh)\b/.test(lower)) {
+          const jokes = [
+            "Why do programmers prefer dark mode? Because light attracts bugs.",
+            "Why did the developer go broke? Because he used up all his cache.",
+            "I told my computer I needed a break, and now it won't stop sending me Kit-Kat ads."
+          ];
+          return { text: jokes[Math.floor(Math.random() * jokes.length)] };
+        }
+        if (/\b(quote|motivate|motivation|inspire)\b/.test(lower)) {
+          const quotes = [
+            '"Focus on being productive instead of busy." — Tim Ferriss',
+            '"Small daily improvements over time lead to big results."',
+            '"Start where you are. Use what you have. Do what you can." — Arthur Ashe'
+          ];
+          return { text: quotes[Math.floor(Math.random() * quotes.length)] };
+        }
+
+        // Real-time Wikipedia knowledge lookup for general questions!
+        const cleanQ = text.replace(/^(?:who is|what is|what are|explain|tell me about|define|how does|where is)\s+/i, '').replace(/\?+$/, '').trim();
+        if (cleanQ.length >= 2) {
+          try {
+            const wRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=2&srsearch=${encodeURIComponent(cleanQ)}`);
+            if (wRes.ok) {
+              const wData = await wRes.json();
+              const hits = wData?.query?.search || [];
+              if (hits.length) {
+                const top = hits[0];
+                const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(top.title)}`);
+                if (sumRes.ok) {
+                  const sum = await sumRes.json();
+                  if (sum && sum.extract) {
+                    const url = sum.content_urls?.desktop?.page || `https://en.wikipedia.org/?curid=${top.pageid}`;
+                    return {
+                      text: `**${sum.title}**\n\n${sum.extract}\n\n[Read more on Wikipedia](${url})`
+                    };
+                  }
+                }
+              }
+            }
+          } catch {}
+        }
+
+        // General helpful fallback
+        return {
+          text: `I didn't find a direct live article for *"${text}"*, ${nameTag ? state.userName : 'but'} here are quick things I can run right now:\n- **Live info:** \`Weather in Ahmedabad\`, \`What is Python\`, \`Search Google for ...\`\n- **Productivity:** \`Add task: ...\`, \`Save note: ...\`, \`Start a 15 minute timer\`, \`Plan my day\`\n- **Writing:** \`Summarize: ...\`, \`Draft a follow-up email\`, \`Open Canvas\`\n- **Math & Dev:** \`18% of 2450\`, \`Convert 10 km to miles\`, \`Format json: {...}\`, \`Generate password 16\``
+        };
+      }
+
+      const MODE_SYSTEM_PROMPTS = {
+        general: 'You are Kartik, a helpful, friendly, and concise all-in-one AI assistant. Match the user language (English, Hindi, Gujarati, etc.) and format answers clearly with Markdown.',
+        concise: 'You are Kartik. Reply briefly and directly using bullet points when helpful. Match the user language.',
+        planner: 'You are Kartik, a productivity planner. Turn requests into clear, prioritized schedules and step-by-step checklists.',
+        coder: 'You are Kartik, an expert software developer. Write clean, copy-paste-ready code with brief comments and a simple explanation below.',
+        tutor: 'You are Kartik, a patient study tutor. Give a simple definition, one real-world example, and 2 short practice questions without answers until the user tries.',
+        writer: 'You are Kartik, a creative writer and marketer. Write clear, engaging posts, captions, emails, and scripts tailored to the user tone and audience.'
+      };
+
+      async function fetchGemini(userText) {
+        const chat = getActiveChat();
+        const history = chat.messages.slice(-10).map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
+        const sys = `${MODE_SYSTEM_PROMPTS[state.mode] || MODE_SYSTEM_PROMPTS.general}${state.userName ? ' User name: ' + state.userName + '.' : ''}`;
+        const model = (state.apiModel || 'gemini-2.0-flash').trim();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': state.apiKey.trim()
+          },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: sys }] },
+            tools: [{ google_search: {} }],
+            contents: [...history, { role: 'user', parts: [{ text: userText }] }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || ('HTTP ' + res.status));
+        const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!out) throw new Error('Empty response received');
+        return out;
+      }
+
+      // ---- Navigation & Rendering ----
+      function setView(v) {
+        state.view = v;
+        saveState();
+        document.getElementById('topTitle').textContent = VIEW_TITLES[v] || 'Kartik AI';
+        document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+        const map = { chat: 'viewChat', tools: 'viewTools', search: 'viewSearch', canvas: 'viewCanvas', plugins: 'viewPlugins', files: 'viewFiles', writer: 'viewWriter', calc: 'viewCalc', code: 'viewCode', workspace: 'viewWorkspace' };
+        document.getElementById(map[v] || 'viewChat').classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === v;
+          btn.className = `nav-btn w-full flex items-center px-3 py-2 rounded-xl text-sm font-medium transition ${btn.dataset.nav === 'files' || btn.dataset.nav === 'workspace' ? 'justify-between' : 'justify-start gap-2.5'} ${
+            active ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`;
+        });
+        closeMobileSidebar();
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
+        document.getElementById('themeToggleBtn').innerHTML = `<i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+        refreshIcons();
+      }
+
+      function updateEngineUI() {
+        const isGem = state.engine === 'gemini' && state.apiKey.trim().length > 0;
+        document.getElementById('headerEngineLabel').textContent = isGem ? 'Gemini API Connected' : 'Built-in Multi-Tool AI';
+        document.getElementById('headerEngineLabel').className = `font-medium ${isGem ? 'text-indigo-600 dark:text-indigo-400' : 'text-emerald-600 dark:text-emerald-400'}`;
+        document.getElementById('engineStatusDot').className = `w-2 h-2 rounded-full ${isGem ? 'bg-indigo-500' : 'bg-emerald-500'}`;
+        document.getElementById('headerModeLabel').textContent = MODE_LABELS[state.mode];
+        document.getElementById('modeSelect').value = state.mode;
+      }
+
+      function updateBadges() {
+        document.getElementById('sidebarTasksBadge').textContent = state.tasks.filter(t => !t.done).length;
+        const fb = document.getElementById('sidebarFilesBadge'); if (fb) fb.textContent = (state.files || []).length;
+        const doneH = state.habits.filter(h => h.done).length;
+        document.getElementById('habitProgress').textContent = `${doneH}/${state.habits.length}`;
+      }
+
+      function renderChatList() {
+        const list = document.getElementById('chatList');
+        list.innerHTML = '';
+        state.chats.forEach(c => {
+          const active = c.id === state.activeChatId && state.view === 'chat';
+          const row = document.createElement('div');
+          row.className = `group flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl cursor-pointer transition ${
+            active ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200 font-medium' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`;
+          row.innerHTML = `<button type="button" class="flex-1 flex items-center gap-2 min-w-0 text-left text-xs"><i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 opacity-70"></i><span class="truncate">${escapeHtml(c.title)}</span></button><button type="button" class="del-chat opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
+          row.querySelector('button').addEventListener('click', () => { state.activeChatId = c.id; saveState(); setView('chat'); renderChatList(); renderMessages(); });
+          row.querySelector('.del-chat').addEventListener('click', e => {
+            e.stopPropagation();
+            state.chats = state.chats.filter(x => x.id !== c.id);
+            ensureActiveChat(); saveState(); renderChatList(); renderMessages();
+          });
+          list.appendChild(row);
+        });
+        refreshIcons();
+      }
+
+      function ensureTimerState(tmr) {
+        if (!activeTimers[tmr.id]) {
+          activeTimers[tmr.id] = { total: tmr.total, remaining: tmr.remaining, running: true, id: null };
+          startTimer(tmr.id);
+        }
+        return activeTimers[tmr.id];
+      }
+      function startTimer(id) {
+        const t = activeTimers[id];
+        if (!t) return;
+        if (t.id) clearInterval(t.id);
+        t.running = true;
+        t.id = setInterval(() => {
+          if (t.remaining <= 1) {
+            t.remaining = 0; t.running = false; clearInterval(t.id); t.id = null;
+            showToast('Timer finished!', 'success');
+          } else t.remaining -= 1;
+          const d = document.getElementById(`tmr_${id}`); if (d) d.textContent = formatDuration(t.remaining);
+          const b = document.querySelector(`[data-tmr-toggle="${id}"]`); if (b) b.textContent = t.running ? 'Pause' : (t.remaining === 0 ? 'Restart' : 'Resume');
+        }, 1000);
+      }
+
+      function renderMessages() {
+        const chat = getActiveChat();
+        const inner = document.getElementById('messagesInner');
+        inner.innerHTML = '';
+
+        if (!chat.messages.length && !isTyping) {
+          const welcome = document.createElement('div');
+          welcome.className = 'py-6 sm:py-12 text-center space-y-6 msg-enter';
+          welcome.innerHTML = `
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center text-white shadow-md"><i data-lucide="sparkles" class="w-7 h-7"></i></div>
+            <div class="space-y-1.5 max-w-md mx-auto">
+              <h2 class="text-2xl font-semibold tracking-tight">What can I do for you${state.userName ? ', ' + escapeHtml(state.userName) : ''}?</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">One assistant for chat, writing, tasks, notes, timers, math, unit conversions, JSON, and passwords.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-xl mx-auto text-left">
+              ${[
+                { icon: 'calendar-check', color: 'text-indigo-500', title: 'Plan my day', sub: 'Prioritized focus schedule', prompt: 'Plan a productive day for me' },
+                { icon: 'arrow-left-right', color: 'text-sky-500', title: 'Convert units', sub: 'e.g. 10 km to miles', prompt: 'Convert 10 km to miles' },
+                { icon: 'pen-tool', color: 'text-amber-500', title: 'Draft an email', sub: 'Instant ready-to-send draft', prompt: 'Draft a polite follow-up email' },
+                { icon: 'key-round', color: 'text-fuchsia-500', title: 'Generate password', sub: 'Strong 16-char password', prompt: 'Generate password 16' }
+              ].map(x => `<button type="button" data-starter="${escapeHtml(x.prompt)}" class="starter-btn p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 shadow-sm transition text-left">
+                <div class="flex items-center gap-2 mb-0.5"><i data-lucide="${x.icon}" class="w-4 h-4 ${x.color}"></i><span class="text-sm font-semibold">${x.title}</span></div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">${x.sub}</div>
+              </button>`).join('')}
+            </div>
+          `;
+          inner.appendChild(welcome);
+          welcome.querySelectorAll('.starter-btn').forEach(b => b.addEventListener('click', () => sendMessage(b.dataset.starter)));
+          refreshIcons();
+          return;
+        }
+
+        chat.messages.forEach(msg => {
+          const isUser = msg.role === 'user';
+          const wrap = document.createElement('div');
+          wrap.className = `flex gap-3 msg-enter ${isUser ? 'justify-end' : 'justify-start'}`;
+          const avatar = isUser
+            ? `<div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-xs font-semibold shrink-0 order-2">${escapeHtml((state.userName || 'U').charAt(0).toUpperCase())}</div>`
+            : `<div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>`;
+          let extra = '';
+          if (msg.actionCard) {
+            const isT = msg.actionCard.type === 'task';
+            extra += `<div class="mt-2 px-3 py-2 rounded-xl border text-xs flex items-center gap-2 ${isT ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200' : 'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-200'}"><i data-lucide="${isT ? 'check-circle-2' : 'sticky-note'}" class="w-4 h-4 shrink-0"></i><span class="truncate font-medium">${isT ? 'Task added' : 'Note saved'}: ${escapeHtml(msg.actionCard.title)}</span></div>`;
+          }
+          if (msg.timer) {
+            const ts = ensureTimerState(msg.timer);
+            extra += `<div class="mt-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+              <div><div class="text-[11px] text-slate-500">${escapeHtml(msg.timer.label)}</div><div id="tmr_${msg.timer.id}" class="text-xl font-mono font-bold tabular-nums">${formatDuration(ts.remaining)}</div></div>
+              <div class="flex gap-1.5">
+                <button type="button" data-tmr-toggle="${msg.timer.id}" class="tmr-toggle px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">${ts.running ? 'Pause' : 'Resume'}</button>
+                <button type="button" data-tmr-reset="${msg.timer.id}" class="tmr-reset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-700">Reset</button>
+              </div>
+            </div>`;
+          }
+          const bubble = isUser
+            ? `<div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm shadow-sm break-words">${escapeHtml(msg.text).replace(/\n/g, '<br>')}</div><div class="text-right text-[11px] text-slate-400 mt-1">${formatTime(msg.timestamp)}</div>`
+            : `<div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm shadow-sm prose-msg break-words">${renderMarkdown(msg.text)}${extra}</div>
+               <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-400 px-1"><span>${formatTime(msg.timestamp)}</span><button type="button" data-copy-m="${msg.id}" class="copy-m hover:text-slate-600 dark:hover:text-slate-200">Copy</button><button type="button" data-speak-m="${msg.id}" class="speak-m hover:text-slate-600 dark:hover:text-slate-200">Read</button><button type="button" data-canvas-m="${msg.id}" class="canvas-m hover:text-indigo-600 dark:hover:text-indigo-400">Open in Canvas</button></div>`;
+          wrap.innerHTML = `${avatar}<div class="max-w-[85%] sm:max-w-[78%] min-w-0">${bubble}</div>`;
+          inner.appendChild(wrap);
+        });
+
+        if (isTyping) {
+          const t = document.createElement('div');
+          t.className = 'flex gap-3 items-center msg-enter';
+          t.innerHTML = `<div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+            <div class="px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500 dot-1"></span><span class="w-2 h-2 rounded-full bg-indigo-500 dot-2"></span><span class="w-2 h-2 rounded-full bg-indigo-500 dot-3"></span></div>`;
+          inner.appendChild(t);
+        }
+
+        inner.querySelectorAll('.copy-m').forEach(b => b.addEventListener('click', () => { const m = chat.messages.find(x => x.id === b.dataset.copyM); if (m) copyToClipboard(m.text); }));
+        inner.querySelectorAll('.speak-m').forEach(b => b.addEventListener('click', () => { const m = chat.messages.find(x => x.id === b.dataset.speakM); if (m) speakText(m.text); }));
+        inner.querySelectorAll('.canvas-m').forEach(b => b.addEventListener('click', () => { const m = chat.messages.find(x => x.id === b.dataset.canvasM); if (m) sendToCanvas(m.text); }));
+        inner.querySelectorAll('.copy-code-btn').forEach(b => b.addEventListener('click', () => copyToClipboard(decodeURIComponent(b.dataset.copyCode))));
+        inner.querySelectorAll('.tmr-toggle').forEach(b => b.addEventListener('click', () => {
+          const t = activeTimers[b.dataset.tmrToggle]; if (!t) return;
+          if (t.running) { clearInterval(t.id); t.id = null; t.running = false; b.textContent = 'Resume'; }
+          else { if (t.remaining <= 0) t.remaining = t.total; startTimer(b.dataset.tmrToggle); b.textContent = 'Pause'; }
+        }));
+        inner.querySelectorAll('.tmr-reset').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.tmrReset, t = activeTimers[id]; if (!t) return;
+          if (t.id) clearInterval(t.id); t.id = null; t.running = false; t.remaining = t.total;
+          const d = document.getElementById(`tmr_${id}`); if (d) d.textContent = formatDuration(t.remaining);
+          const tg = document.querySelector(`[data-tmr-toggle="${id}"]`); if (tg) tg.textContent = 'Resume';
+        }));
+        refreshIcons();
+        const cont = document.getElementById('messagesContainer');
+        requestAnimationFrame(() => { cont.scrollTop = cont.scrollHeight; });
+      }
+
+      async function sendMessage(rawText) {
+        const text = rawText.trim();
+        if (!text || isTyping) return;
+        setView('chat');
+        const chat = getActiveChat();
+        if (!chat.messages.length) chat.title = text.length > 28 ? text.slice(0, 28) + '…' : text;
+        chat.messages.push({ id: uid('m'), role: 'user', text, timestamp: Date.now() });
+        saveState(); renderChatList();
+
+        const inp = document.getElementById('chatInput');
+        inp.value = ''; inp.style.height = 'auto';
+        isTyping = true; renderMessages();
+
+        // Check if it's a local executable command (task/note/timer/convert/password/json/math)
+        const isLocalCmd = /^(add\s+(a\s+)?task|remind\s+me|todo|show\s+tasks|save\s+(a\s+)?note|note\s*:|show\s+notes|convert\s+\d|generate\s+password|format\s+json|count\s+words|search\s+|google\s+|define\s+|wiki\s+)|timer/i.test(text);
+        let reply = null;
+        if (!isLocalCmd && state.engine === 'gemini' && state.apiKey.trim()) {
+          try { reply = { text: await fetchGemini(text) }; }
+          catch { showToast('API failed — using built-in AI', 'error'); reply = await runBuiltInAI(text); }
+        } else {
+          await new Promise(r => setTimeout(r, 260));
+          reply = await runBuiltInAI(text);
+        }
+
+        isTyping = false;
+        chat.messages.push({ id: uid('m'), role: 'assistant', text: reply.text, actionCard: reply.actionCard || null, timer: reply.timer || null, timestamp: Date.now() });
+        saveState(); renderMessages();
+        if (state.autoSpeak) speakText(reply.text);
+      }
+
+      function renderTasks() {
+        const list = document.getElementById('tasksList');
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const active = b.dataset.filter === state.taskFilter;
+          b.className = `filter-btn px-2 py-0.5 rounded-md font-medium ${active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+        });
+        let items = state.tasks;
+        if (state.taskFilter === 'active') items = items.filter(t => !t.done);
+        if (state.taskFilter === 'done') items = items.filter(t => t.done);
+        if (!items.length) { list.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">No tasks here.</div>'; return; }
+        list.innerHTML = '';
+        items.forEach(task => {
+          const el = document.createElement('div');
+          el.className = 'group flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60';
+          el.innerHTML = `<input type="checkbox" ${task.done ? 'checked' : ''} class="mt-0.5 accent-emerald-600 cursor-pointer" /><span class="flex-1 text-xs break-words ${task.done ? 'line-through text-slate-400' : ''}">${escapeHtml(task.title)}</span><button type="button" class="del-t text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>`;
+          el.querySelector('input').addEventListener('change', e => { task.done = e.target.checked; saveState(); renderTasks(); updateBadges(); });
+          el.querySelector('.del-t').addEventListener('click', () => { state.tasks = state.tasks.filter(t => t.id !== task.id); saveState(); renderTasks(); updateBadges(); });
+          list.appendChild(el);
+        });
+        refreshIcons();
+      }
+
+      function renderNotes() {
+        const list = document.getElementById('notesList');
+        const q = (document.getElementById('noteSearchInput').value || '').toLowerCase().trim();
+        const items = q ? state.notes.filter(n => n.content.toLowerCase().includes(q)) : state.notes;
+        if (!items.length) { list.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">No notes saved.</div>'; return; }
+        list.innerHTML = '';
+        items.forEach(n => {
+          const el = document.createElement('div');
+          el.className = 'p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 space-y-1';
+          el.innerHTML = `<p class="text-xs whitespace-pre-wrap break-words">${escapeHtml(n.content)}</p><div class="flex justify-between text-[10px] text-slate-400"><span>${new Date(n.createdAt).toLocaleDateString()}</span><button type="button" class="del-n hover:text-rose-500">Delete</button></div>`;
+          el.querySelector('.del-n').addEventListener('click', () => { state.notes = state.notes.filter(x => x.id !== n.id); saveState(); renderNotes(); updateBadges(); });
+          list.appendChild(el);
+        });
+      }
+
+      function renderHabits() {
+        const list = document.getElementById('habitsList');
+        if (!state.habits.length) { list.innerHTML = '<div class="text-center py-6 text-xs text-slate-400">Add a daily habit above.</div>'; return; }
+        list.innerHTML = '';
+        state.habits.forEach(h => {
+          const el = document.createElement('div');
+          el.className = `flex items-center gap-2.5 p-2.5 rounded-xl border transition ${h.done ? 'bg-orange-50 dark:bg-orange-950/30 border-orange-200 dark:border-orange-800/50' : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/60 dark:border-slate-700/60'}`;
+          el.innerHTML = `<input type="checkbox" ${h.done ? 'checked' : ''} class="accent-orange-500 cursor-pointer" /><span class="flex-1 text-xs font-medium ${h.done ? 'line-through text-slate-400' : ''}">${escapeHtml(h.title)}</span><button type="button" class="del-h text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>`;
+          el.querySelector('input').addEventListener('change', e => { h.done = e.target.checked; saveState(); renderHabits(); updateBadges(); });
+          el.querySelector('.del-h').addEventListener('click', () => { state.habits = state.habits.filter(x => x.id !== h.id); saveState(); renderHabits(); updateBadges(); });
+          list.appendChild(el);
+        });
+        refreshIcons();
+      }
+
+      // ---- Calculators & Converters Sync ----
+      function populateUnitSelects() {
+        const cat = document.getElementById('unitCategory').value;
+        const units = Object.keys(UNIT_DEFS[cat]);
+        const f = document.getElementById('unitFrom'), t = document.getElementById('unitTo');
+        f.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+        t.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join('');
+        if (units.length > 1) t.value = units[1];
+        updateUnitResult();
+      }
+      function updateUnitResult() {
+        const cat = document.getElementById('unitCategory').value;
+        const val = Number(document.getElementById('unitValue').value);
+        const res = convertUnitValue(cat, val, document.getElementById('unitFrom').value, document.getElementById('unitTo').value);
+        document.getElementById('unitResult').textContent = res !== null ? (Math.round(res * 10000) / 10000).toLocaleString() : '—';
+      }
+      function updateCalcExpr() {
+        const raw = document.getElementById('calcExprInput').value.trim();
+        const pm = raw.toLowerCase().match(/^(-?\d+(?:\.\d+)?)\s*%\s*of\s*(-?\d+(?:\.\d+)?)$/);
+        if (pm) {
+          document.getElementById('calcExprResult').textContent = (Math.round((Number(pm[1]) / 100) * Number(pm[2]) * 1e6) / 1e6).toLocaleString();
+          return;
+        }
+        const v = safeEval(raw);
+        document.getElementById('calcExprResult').textContent = v !== null ? v.toLocaleString() : '—';
+      }
+      function updateEMI() {
+        const P = Math.max(0, Number(document.getElementById('emiPrincipal').value) || 0);
+        const r = (Math.max(0, Number(document.getElementById('emiRate').value) || 0) / 12) / 100;
+        const n = Math.max(1, Number(document.getElementById('emiMonths').value) || 1);
+        const emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        const total = emi * n, interest = total - P;
+        document.getElementById('emiMonthly').textContent = Math.round(emi).toLocaleString();
+        document.getElementById('emiInterest').textContent = Math.round(interest).toLocaleString();
+        document.getElementById('emiTotal').textContent = Math.round(total).toLocaleString();
+      }
+      function updateTip() {
+        const bill = Math.max(0, Number(document.getElementById('tipBill').value) || 0);
+        const pct = Math.max(0, Number(document.getElementById('tipPct').value) || 0);
+        const ppl = Math.max(1, Number(document.getElementById('tipPeople').value) || 1);
+        const grand = bill * (1 + pct / 100);
+        document.getElementById('tipGrandTotal').textContent = (Math.round(grand * 100) / 100).toLocaleString();
+        document.getElementById('tipPerPerson').textContent = (Math.round((grand / ppl) * 100) / 100).toLocaleString();
+      }
+
+      // ---- Mobile Sidebar ----
+      function openMobileSidebar() { document.getElementById('sidebar').classList.remove('-translate-x-full'); document.getElementById('sidebarBackdrop').classList.remove('hidden'); }
+      function closeMobileSidebar() { document.getElementById('sidebar').classList.add('-translate-x-full'); document.getElementById('sidebarBackdrop').classList.add('hidden'); }
+
+      // ---- Wire Events ----
+      document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.nav)));
+      document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => setView(b.dataset.jump)));
+      document.querySelectorAll('[data-chat-quick]').forEach(b => b.addEventListener('click', () => sendMessage(b.dataset.chatQuick)));
+      document.querySelectorAll('.chip-btn').forEach(b => b.addEventListener('click', () => sendMessage(b.dataset.prompt)));
+
+      document.getElementById('newChatBtn').addEventListener('click', () => {
+        const c = { id: uid('chat'), title: 'New Conversation', createdAt: Date.now(), messages: [] };
+        state.chats.unshift(c); state.activeChatId = c.id; saveState(); setView('chat'); renderChatList(); renderMessages();
+      });
+      document.getElementById('modeSelect').addEventListener('change', e => { state.mode = e.target.value; saveState(); updateEngineUI(); showToast(`Switched to ${MODE_LABELS[state.mode]}`); });
+      document.getElementById('themeToggleBtn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); });
+      document.getElementById('autoSpeakBtn').addEventListener('click', () => {
+        state.autoSpeak = !state.autoSpeak; saveState();
+        const b = document.getElementById('autoSpeakBtn');
+        b.innerHTML = `<i data-lucide="${state.autoSpeak ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+        b.classList.toggle('text-indigo-600', state.autoSpeak); refreshIcons();
+      });
+      document.getElementById('exportChatBtn').addEventListener('click', () => {
+        const c = getActiveChat(); if (!c.messages.length) return showToast('Nothing to export yet');
+        const md = `# ${c.title}\n\n` + c.messages.map(m => `**${m.role === 'user' ? 'You' : 'Kartik'}**: ${m.text}`).join('\n\n---\n\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+        a.download = `kartik-chat-${Date.now()}.md`; document.body.appendChild(a); a.click(); a.remove();
+        showToast('Chat exported!', 'success');
+      });
+
+      const chatInput = document.getElementById('chatInput');
+      chatInput.addEventListener('input', () => { chatInput.style.height = 'auto'; chatInput.style.height = Math.min(chatInput.scrollHeight, 144) + 'px'; });
+      chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(chatInput.value); } });
+      document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); sendMessage(chatInput.value); });
+
+      document.getElementById('micBtn').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) return showToast('Voice input not supported in this browser', 'error');
+        if (isRecording && recognition) { recognition.stop(); return; }
+        recognition = new SR(); recognition.lang = 'en-US';
+        recognition.onstart = () => { isRecording = true; document.getElementById('micBtn').classList.add('text-rose-500'); showToast('Listening...'); };
+        recognition.onresult = e => { chatInput.value += (chatInput.value ? ' ' : '') + e.results[0][0].transcript; chatInput.dispatchEvent(new Event('input')); };
+        recognition.onend = () => { isRecording = false; document.getElementById('micBtn').classList.remove('text-rose-500'); };
+        recognition.start();
+      });
+
+      // Writer Studio events
+      const writerIn = document.getElementById('writerInput');
+      writerIn.addEventListener('input', () => {
+        const v = writerIn.value.trim();
+        const w = v ? v.split(/\s+/).length : 0;
+        document.getElementById('writerStats').textContent = `${w} words • ${writerIn.value.length} chars`;
+      });
+      document.querySelectorAll('.waction-btn').forEach(b => b.addEventListener('click', () => {
+        document.getElementById('writerOutput').value = transformText(b.dataset.waction, writerIn.value);
+      }));
+      document.getElementById('writerCopyBtn').addEventListener('click', () => copyToClipboard(document.getElementById('writerOutput').value));
+      document.getElementById('writerSaveNoteBtn').addEventListener('click', () => {
+        const out = document.getElementById('writerOutput').value.trim(); if (!out) return;
+        state.notes.unshift({ id: uid('n'), content: out, createdAt: Date.now() }); saveState(); renderNotes(); showToast('Saved to Notes!', 'success');
+      });
+      document.getElementById('writerAskAIBtn').addEventListener('click', () => {
+        const txt = writerIn.value.trim(); if (!txt) return;
+        sendMessage(`Please polish and improve this:\n${txt}`);
+      });
+
+      // Calculators events
+      document.getElementById('unitCategory').addEventListener('change', populateUnitSelects);
+      document.getElementById('unitValue').addEventListener('input', updateUnitResult);
+      document.getElementById('unitFrom').addEventListener('change', updateUnitResult);
+      document.getElementById('unitTo').addEventListener('change', updateUnitResult);
+      document.getElementById('calcExprInput').addEventListener('input', updateCalcExpr);
+      document.querySelectorAll('.cexpr-chip').forEach(b => b.addEventListener('click', () => { document.getElementById('calcExprInput').value = b.dataset.cexpr; updateCalcExpr(); }));
+      ['emiPrincipal', 'emiRate', 'emiMonths'].forEach(id => document.getElementById(id).addEventListener('input', updateEMI));
+      ['tipBill', 'tipPct', 'tipPeople'].forEach(id => document.getElementById(id).addEventListener('input', updateTip));
+
+      // Dev Utilities events
+      document.getElementById('jsonFormatBtn').addEventListener('click', () => {
+        try { document.getElementById('jsonInput').value = JSON.stringify(JSON.parse(document.getElementById('jsonInput').value), null, 2); document.getElementById('jsonStatus').textContent = 'Valid JSON'; document.getElementById('jsonStatus').className = 'text-[11px] font-medium text-emerald-600'; }
+        catch (e) { document.getElementById('jsonStatus').textContent = e.message; document.getElementById('jsonStatus').className = 'text-[11px] font-medium text-rose-600'; }
+      });
+      document.getElementById('jsonMinifyBtn').addEventListener('click', () => {
+        try { document.getElementById('jsonInput').value = JSON.stringify(JSON.parse(document.getElementById('jsonInput').value)); document.getElementById('jsonStatus').textContent = 'Minified'; document.getElementById('jsonStatus').className = 'text-[11px] font-medium text-emerald-600'; }
+        catch (e) { document.getElementById('jsonStatus').textContent = e.message; document.getElementById('jsonStatus').className = 'text-[11px] font-medium text-rose-600'; }
+      });
+      document.getElementById('jsonCopyBtn').addEventListener('click', () => copyToClipboard(document.getElementById('jsonInput').value));
+
+      const pwLen = document.getElementById('pwLen');
+      function regenPW() {
+        document.getElementById('pwLenLabel').textContent = pwLen.value;
+        document.getElementById('pwOutput').value = makePassword(Number(pwLen.value), document.getElementById('pwUpper').checked, document.getElementById('pwNums').checked, document.getElementById('pwSyms').checked);
+      }
+      pwLen.addEventListener('input', regenPW);
+      ['pwUpper', 'pwNums', 'pwSyms'].forEach(id => document.getElementById(id).addEventListener('change', regenPW));
+      document.getElementById('pwGenBtn').addEventListener('click', regenPW);
+      document.getElementById('pwCopyBtn').addEventListener('click', () => copyToClipboard(document.getElementById('pwOutput').value));
+
+      document.getElementById('b64EncodeBtn').addEventListener('click', () => {
+        try { document.getElementById('b64Output').value = btoa(unescape(encodeURIComponent(document.getElementById('b64Input').value))); }
+        catch { showToast('Encoding failed', 'error'); }
+      });
+      document.getElementById('b64DecodeBtn').addEventListener('click', () => {
+        try { document.getElementById('b64Output').value = decodeURIComponent(escape(atob(document.getElementById('b64Input').value.trim()))); }
+        catch { showToast('Invalid Base64 string', 'error'); }
+      });
+
+      // Workspace events
+      document.getElementById('addTaskForm').addEventListener('submit', e => {
+        e.preventDefault(); const inp = document.getElementById('newTaskInput'); const v = inp.value.trim(); if (!v) return;
+        state.tasks.unshift({ id: uid('t'), title: v, done: false, createdAt: Date.now() }); inp.value = ''; saveState(); renderTasks(); updateBadges();
+      });
+      document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => { state.taskFilter = b.dataset.filter; saveState(); renderTasks(); }));
+      document.getElementById('clearDoneBtn').addEventListener('click', () => { state.tasks = state.tasks.filter(t => !t.done); saveState(); renderTasks(); updateBadges(); });
+      document.getElementById('addNoteForm').addEventListener('submit', e => {
+        e.preventDefault(); const inp = document.getElementById('newNoteInput'); const v = inp.value.trim(); if (!v) return;
+        state.notes.unshift({ id: uid('n'), content: v, createdAt: Date.now() }); inp.value = ''; saveState(); renderNotes();
+      });
+      document.getElementById('noteSearchInput').addEventListener('input', renderNotes);
+      document.getElementById('addHabitForm').addEventListener('submit', e => {
+        e.preventDefault(); const inp = document.getElementById('newHabitInput'); const v = inp.value.trim(); if (!v) return;
+        state.habits.unshift({ id: uid('h'), title: v, done: false }); inp.value = ''; saveState(); renderHabits(); updateBadges();
+      });
+
+      // Settings Modal
+      const sm = document.getElementById('settingsModal');
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('userNameInput').value = state.userName || '';
+        document.getElementById('engineSelect').value = state.engine;
+        document.getElementById('apiKeyInput').value = state.apiKey || '';
+        document.getElementById('apiModelInput').value = state.apiModel || 'gemini-2.0-flash';
+        document.getElementById('apiKeySection').classList.toggle('hidden', state.engine !== 'gemini');
+        sm.classList.remove('hidden'); sm.classList.add('flex');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => { sm.classList.add('hidden'); sm.classList.remove('flex'); });
+      document.getElementById('engineSelect').addEventListener('change', e => document.getElementById('apiKeySection').classList.toggle('hidden', e.target.value !== 'gemini'));
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.userName = document.getElementById('userNameInput').value.trim();
+        state.engine = document.getElementById('engineSelect').value;
+        state.apiKey = document.getElementById('apiKeyInput').value.trim();
+        state.apiModel = document.getElementById('apiModelInput').value.trim() || 'gemini-2.0-flash';
+        saveState(); updateEngineUI(); renderMessages(); sm.classList.add('hidden'); sm.classList.remove('flex'); showToast('Settings saved', 'success');
+      });
+      document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+        document.getElementById('confirmTitle').textContent = 'Clear all data?';
+        document.getElementById('confirmMessage').textContent = 'Removes all saved chats, tasks, notes, and habits in this browser.';
+        confirmCallback = () => {
+          state = { ...defaultState }; ensureActiveChat(); saveState();
+          applyTheme(); updateEngineUI(); renderChatList(); renderMessages(); renderTasks(); renderNotes(); renderHabits(); updateBadges();
+          sm.classList.add('hidden'); sm.classList.remove('flex'); showToast('Cleared all data');
+        };
+        const cm = document.getElementById('confirmModal'); cm.classList.remove('hidden'); cm.classList.add('flex');
+      });
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => { document.getElementById('confirmModal').classList.add('hidden'); document.getElementById('confirmModal').classList.remove('flex'); confirmCallback = null; });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => { if (confirmCallback) confirmCallback(); document.getElementById('confirmModal').classList.add('hidden'); document.getElementById('confirmModal').classList.remove('flex'); confirmCallback = null; });
+
+      // ---- Real-Time Search & Multi-App Launchers ----
+      const EXTERNAL_APPS = [
+        { id: 'google', name: 'Google', icon: 'search', color: 'text-blue-600 bg-blue-50 dark:bg-blue-950/50 border-blue-200/70 dark:border-blue-800/60', url: q => `https://www.google.com/search?q=${encodeURIComponent(q || '')}` },
+        { id: 'youtube', name: 'YouTube', icon: 'play-circle', color: 'text-red-600 bg-red-50 dark:bg-red-950/50 border-red-200/70 dark:border-red-800/60', url: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q || '')}` },
+        { id: 'maps', name: 'Maps', icon: 'map-pin', color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200/70 dark:border-emerald-800/60', url: q => `https://www.google.com/maps/search/${encodeURIComponent(q || '')}` },
+        { id: 'news', name: 'News', icon: 'newspaper', color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200/70 dark:border-indigo-800/60', url: q => `https://news.google.com/search?q=${encodeURIComponent(q || '')}` },
+        { id: 'scholar', name: 'Scholar', icon: 'graduation-cap', color: 'text-sky-600 bg-sky-50 dark:bg-sky-950/50 border-sky-200/70 dark:border-sky-800/60', url: q => `https://scholar.google.com/scholar?q=${encodeURIComponent(q || '')}` },
+        { id: 'reddit', name: 'Reddit', icon: 'message-square', color: 'text-orange-600 bg-orange-50 dark:bg-orange-950/50 border-orange-200/70 dark:border-orange-800/60', url: q => `https://www.reddit.com/search/?q=${encodeURIComponent(q || '')}` },
+        { id: 'github', name: 'GitHub', icon: 'github', color: 'text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 border-slate-300/70 dark:border-slate-700', url: q => `https://github.com/search?q=${encodeURIComponent(q || '')}` },
+        { id: 'stackoverflow', name: 'StackOverflow', icon: 'layers', color: 'text-amber-600 bg-amber-50 dark:bg-amber-950/50 border-amber-200/70 dark:border-amber-800/60', url: q => `https://stackoverflow.com/search?q=${encodeURIComponent(q || '')}` },
+        { id: 'wikipedia', name: 'Wikipedia', icon: 'book-open', color: 'text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700', url: q => `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(q || '')}` },
+        { id: 'amazon', name: 'Amazon', icon: 'shopping-bag', color: 'text-yellow-700 dark:text-yellow-300 bg-yellow-50 dark:bg-yellow-950/40 border-yellow-200/70 dark:border-yellow-800/60', url: q => `https://www.amazon.in/s?k=${encodeURIComponent(q || '')}` },
+        { id: 'linkedin', name: 'LinkedIn', icon: 'briefcase', color: 'text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border-sky-200/70 dark:border-sky-800/60', url: q => `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(q || '')}` },
+        { id: 'x', name: 'X / Twitter', icon: 'at-sign', color: 'text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 border-slate-300/70 dark:border-slate-700', url: q => `https://x.com/search?q=${encodeURIComponent(q || '')}` },
+        { id: 'duckduckgo', name: 'DuckDuckGo', icon: 'shield', color: 'text-rose-600 bg-rose-50 dark:bg-rose-950/40 border-rose-200/70 dark:border-rose-800/60', url: q => `https://duckduckgo.com/?q=${encodeURIComponent(q || '')}` },
+        { id: 'perplexity', name: 'Perplexity', icon: 'sparkles', color: 'text-teal-600 bg-teal-50 dark:bg-teal-950/40 border-teal-200/70 dark:border-teal-800/60', url: q => `https://www.perplexity.ai/search?q=${encodeURIComponent(q || '')}` }
+      ];
+
+      let activeSearchSource = 'all';
+      let lastSearchItems = [];
+
+      function getExternalSearchUrl(id, query) {
+        const app = EXTERNAL_APPS.find(a => a.id === id) || EXTERNAL_APPS[0];
+        return app.url(query);
+      }
+
+      function renderExternalLaunchers() {
+        const box = document.getElementById('externalLaunchers');
+        if (!box) return;
+        const q = (document.getElementById('liveSearchInput').value || '').trim();
+        box.innerHTML = EXTERNAL_APPS.map(app => `
+          <a href="${app.url(q)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-semibold hover:scale-[1.02] active:scale-[0.98] transition ${app.color}">
+            <i data-lucide="${app.icon}" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">${escapeHtml(app.name)}</span>
+          </a>
+        `).join('');
+        refreshIcons();
+      }
+
+      function setSearchSource(src) {
+        activeSearchSource = src;
+        document.querySelectorAll('.ssrc-btn').forEach(b => {
+          const act = b.dataset.src === src;
+          b.className = `ssrc-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${
+            act ? 'bg-blue-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`;
+        });
+        renderLiveSearchResults();
+      }
+
+      function stripHtmlTags(html) {
+        const d = document.createElement('div');
+        d.innerHTML = String(html || '');
+        return d.textContent || d.innerText || '';
+      }
+
+      async function fetchWikipedia(q) {
+        const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=4&srsearch=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error('Wiki error');
+        const data = await res.json();
+        return (data?.query?.search || []).map(item => ({
+          source: 'wiki',
+          badge: 'Wikipedia',
+          badgeClass: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
+          title: item.title,
+          snippet: stripHtmlTags(item.snippet),
+          url: `https://en.wikipedia.org/?curid=${item.pageid}`,
+          meta: 'Encyclopedia article'
+        }));
+      }
+
+      async function fetchGitHub(q) {
+        const res = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&per_page=4`);
+        if (!res.ok) throw new Error('GitHub error');
+        const data = await res.json();
+        return (data?.items || []).map(repo => ({
+          source: 'github',
+          badge: 'GitHub',
+          badgeClass: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200',
+          title: repo.full_name,
+          snippet: repo.description || 'No description provided.',
+          url: repo.html_url,
+          meta: `${(repo.stargazers_count || 0).toLocaleString()} stars${repo.language ? ' • ' + repo.language : ''}`
+        }));
+      }
+
+      async function fetchHackerNews(q) {
+        const res = await fetch(`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(q)}&hitsPerPage=4`);
+        if (!res.ok) throw new Error('HN error');
+        const data = await res.json();
+        return (data?.hits || []).map(hit => ({
+          source: 'hn',
+          badge: 'Hacker News',
+          badgeClass: 'bg-orange-100 text-orange-800 dark:bg-orange-900/60 dark:text-orange-200',
+          title: hit.title || hit.story_title || 'Untitled story',
+          snippet: hit.author ? `Posted by ${hit.author} • ${hit.num_comments || 0} comments` : 'Discussion thread',
+          url: hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`,
+          meta: `${hit.points || 0} points`
+        }));
+      }
+
+      async function fetchStackOverflow(q) {
+        const res = await fetch(`https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&site=stackoverflow&pagesize=4&q=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error('SO error');
+        const data = await res.json();
+        return (data?.items || []).map(item => ({
+          source: 'so',
+          badge: 'Stack Overflow',
+          badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200',
+          title: stripHtmlTags(item.title),
+          snippet: item.is_answered ? 'Answered question — click to view solutions.' : 'Open developer question.',
+          url: item.link,
+          meta: `${item.score || 0} votes • ${item.answer_count || 0} answers`
+        }));
+      }
+
+      async function fetchDictionary(q) {
+        const word = q.trim().split(/\s+/)[0];
+        if (!word) return [];
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const entry = Array.isArray(data) ? data[0] : null;
+        if (!entry) return [];
+        const meanings = (entry.meanings || []).slice(0, 2).map(m => {
+          const def = m.definitions && m.definitions[0] ? m.definitions[0].definition : '';
+          return `(${m.partOfSpeech}) ${def}`;
+        }).join(' — ');
+        return [{
+          source: 'dict',
+          badge: 'Dictionary',
+          badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
+          title: entry.word + (entry.phonetic ? `  ${entry.phonetic}` : ''),
+          snippet: meanings || 'Definition available.',
+          url: `https://en.wiktionary.org/wiki/${encodeURIComponent(entry.word)}`,
+          meta: 'Live English definition'
+        }];
+      }
+
+      function renderLiveSearchResults() {
+        const grid = document.getElementById('liveSearchResults');
+        if (!grid) return;
+        const filtered = activeSearchSource === 'all'
+          ? lastSearchItems
+          : lastSearchItems.filter(it => it.source === activeSearchSource);
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No live results for this filter yet. Try another query or use any Google/app launcher button above.</div>`;
+          return;
+        }
+        grid.innerHTML = filtered.map(item => `
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 shadow-sm hover:shadow transition flex flex-col justify-between gap-2">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${item.badgeClass}">${escapeHtml(item.badge)}</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 transition shrink-0"></i>
+              </div>
+              <h4 class="font-semibold text-sm leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition line-clamp-2">${escapeHtml(item.title)}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-3">${escapeHtml(item.snippet)}</p>
+            </div>
+            <div class="text-[11px] text-slate-400 pt-1">${escapeHtml(item.meta)}</div>
+          </a>
+        `).join('');
+        refreshIcons();
+      }
+
+      async function runLiveSearch(rawQuery) {
+        const q = (rawQuery || '').trim();
+        renderExternalLaunchers();
+        if (!q) return showToast('Enter something to search', 'error');
+
+        const status = document.getElementById('liveSearchStatus');
+        const grid = document.getElementById('liveSearchResults');
+        status.textContent = `Searching live sources for "${q}"...`;
+        grid.innerHTML = `<div class="col-span-full py-10 flex items-center justify-center gap-2 text-sm text-slate-500"><span class="w-2 h-2 rounded-full bg-blue-500 dot-1"></span><span class="w-2 h-2 rounded-full bg-blue-500 dot-2"></span><span class="w-2 h-2 rounded-full bg-blue-500 dot-3"></span><span>Fetching real-time results...</span></div>`;
+
+        const results = await Promise.allSettled([
+          fetchWikipedia(q),
+          fetchGitHub(q),
+          fetchHackerNews(q),
+          fetchStackOverflow(q),
+          fetchDictionary(q)
+        ]);
+
+        const combined = [];
+        let okSources = 0;
+        results.forEach(r => {
+          if (r.status === 'fulfilled' && Array.isArray(r.value) && r.value.length) {
+            okSources++;
+            combined.push(...r.value);
+          }
+        });
+        lastSearchItems = combined;
+        status.textContent = combined.length
+          ? `Found ${combined.length} real-time result(s) across ${okSources} live source(s) for "${q}".`
+          : `No direct API hits for "${q}" — click any launcher button above (Google, YouTube, Maps, Reddit, etc.) for instant live search.`;
+        renderLiveSearchResults();
+      }
+
+      document.getElementById('liveSearchInput').addEventListener('input', renderExternalLaunchers);
+      document.getElementById('liveSearchForm').addEventListener('submit', e => {
+        e.preventDefault();
+        runLiveSearch(document.getElementById('liveSearchInput').value);
+      });
+      document.querySelectorAll('.ssrc-btn').forEach(b => b.addEventListener('click', () => setSearchSource(b.dataset.src)));
+
+      // ---- Canvas Studio, Plugins, All AI Directory & Weather ----
+      const DEFAULT_PLUGINS = [
+        { id: 'search', name: 'Google Search & Web', desc: 'Live search hub + Search grounding', icon: 'globe', enabled: true },
+        { id: 'canvas', name: 'Kartik Canvas', desc: 'Split-screen docs & live HTML preview', icon: 'file-code-2', enabled: true },
+        { id: 'weather', name: 'Live Weather', desc: 'Real-time city weather via Open-Meteo', icon: 'cloud-sun', enabled: true },
+        { id: 'youtube', name: 'YouTube Search', desc: 'Jump straight to video tutorials & music', icon: 'play-circle', enabled: true },
+        { id: 'maps', name: 'Google Maps', desc: 'Search places & directions fast', icon: 'map-pin', enabled: true },
+        { id: 'gmail', name: 'Gmail Drafts', desc: 'Write ready-to-send emails & replies', icon: 'mail', enabled: true },
+        { id: 'calendar', name: 'Planner & Timers', desc: 'Daily focus schedules & live timers', icon: 'calendar-check', enabled: true },
+        { id: 'code', name: 'Code & JSON Tools', desc: 'Format JSON, Base64, passwords & HTML', icon: 'code-2', enabled: true },
+        { id: 'tasks', name: 'Tasks, Notes & Habits', desc: 'Local productivity workspace', icon: 'check-square', enabled: true }
+      ];
+
+      const ALL_AI_PLATFORMS = [
+        { name: 'Google Gemini', tag: 'Multimodal & Workspace', url: 'https://gemini.google.com/', color: 'from-blue-500 to-indigo-600' },
+        { name: 'ChatGPT', tag: 'General & Coding', url: 'https://chatgpt.com/', color: 'from-emerald-500 to-teal-600' },
+        { name: 'Claude', tag: 'Writing & Analysis', url: 'https://claude.ai/', color: 'from-amber-500 to-orange-600' },
+        { name: 'Perplexity', tag: 'AI Research Search', url: 'https://www.perplexity.ai/', color: 'from-cyan-500 to-sky-600' },
+        { name: 'Microsoft Copilot', tag: 'Web & Productivity', url: 'https://copilot.microsoft.com/', color: 'from-sky-500 to-blue-600' },
+        { name: 'DeepSeek', tag: 'Reasoning & Code', url: 'https://chat.deepseek.com/', color: 'from-indigo-500 to-violet-600' },
+        { name: 'NotebookLM', tag: 'Source Research', url: 'https://notebooklm.google.com/', color: 'from-violet-500 to-fuchsia-600' },
+        { name: 'HuggingChat', tag: 'Open-Source Models', url: 'https://huggingface.co/chat/', color: 'from-yellow-500 to-amber-600' }
+      ];
+
+      if (!state.plugins) {
+        state.plugins = {};
+        DEFAULT_PLUGINS.forEach(p => { state.plugins[p.id] = p.enabled; });
+      }
+
+      const SAMPLE_HTML_CANVAS = `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 32px; background: linear-gradient(135deg, #eef2ff, #fdf2f8); color: #1e293b; }
+    .card { max-width: 460px; margin: 24px auto; background: #fff; padding: 28px; border-radius: 20px; box-shadow: 0 12px 30px rgba(79,70,229,0.12); text-align: center; }
+    button { background: #4f46e5; color: #fff; border: 0; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+    button:hover { background: #4338ca; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Hello from Kartik Canvas</h2>
+    <p>Edit the HTML on the left and watch this preview update live.</p>
+    <p id="count" style="font-size:28px;font-weight:700;color:#4f46e5;">0</p>
+    <button onclick="const el=document.getElementById('count'); el.textContent = Number(el.textContent)+1;">Tap to count</button>
+  </div>
+</body>
+</html>`;
+
+      const SAMPLE_MD_CANVAS = `# Kartik Canvas Document
+
+Write notes, drafts, outlines, or reports here and preview them instantly.
+
+## Today's Checklist
+- Draft project overview
+- Research competitors with Live Search
+- Build prototype in HTML Canvas
+
+**Tip:** Click **Open in Canvas** under any Kartik reply to edit it right here.`;
+
+      function updateCanvasPreview() {
+        const mode = document.getElementById('canvasMode').value;
+        const val = document.getElementById('canvasEditor').value;
+        document.getElementById('canvasCharCount').textContent = `${val.length.toLocaleString()} chars`;
+        const iframe = document.getElementById('canvasIframe');
+        const docPrev = document.getElementById('canvasDocPreview');
+        if (mode === 'html') {
+          iframe.classList.remove('hidden');
+          docPrev.classList.add('hidden');
+          iframe.srcdoc = val;
+        } else {
+          iframe.classList.add('hidden');
+          docPrev.classList.remove('hidden');
+          docPrev.innerHTML = renderMarkdown(val);
+        }
+      }
+
+      function sendToCanvas(raw) {
+        const htmlMatch = raw.match(/```html\n([\s\S]*?)```/i);
+        if (htmlMatch) {
+          document.getElementById('canvasMode').value = 'html';
+          document.getElementById('canvasEditor').value = htmlMatch[1];
+        } else {
+          document.getElementById('canvasMode').value = 'md';
+          document.getElementById('canvasEditor').value = raw;
+        }
+        setView('canvas');
+        updateCanvasPreview();
+        showToast('Opened in Kartik Canvas', 'success');
+      }
+
+      function renderPluginsUI() {
+        const grid = document.getElementById('pluginsGrid');
+        if (grid) {
+          grid.innerHTML = DEFAULT_PLUGINS.map(p => {
+            const on = state.plugins[p.id] !== false;
+            return `<div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl ${on ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'} flex items-center justify-center shrink-0">
+                  <i data-lucide="${p.icon}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p.desc)}</div>
+                </div>
+              </div>
+              <button type="button" data-plug="${p.id}" class="plug-toggle px-2.5 py-1 rounded-full text-[11px] font-semibold transition shrink-0 ${on ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'}">${on ? 'ON' : 'OFF'}</button>
+            </div>`;
+          }).join('');
+          grid.querySelectorAll('.plug-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.plug;
+              state.plugins[id] = !(state.plugins[id] !== false);
+              saveState();
+              renderPluginsUI();
+      renderFiles();
+              showToast(`${id} plugin turned ${state.plugins[id] ? 'ON' : 'OFF'}`);
+            });
+          });
+        }
+        const aiGrid = document.getElementById('allAiGrid');
+        if (aiGrid) {
+          aiGrid.innerHTML = ALL_AI_PLATFORMS.map(a => `
+            <a href="${a.url}" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 shadow-sm hover:shadow transition space-y-2">
+              <div class="w-8 h-8 rounded-xl bg-gradient-to-br ${a.color} text-white flex items-center justify-center font-bold text-xs">${escapeHtml(a.name.charAt(0))}</div>
+              <div>
+                <div class="font-semibold text-xs group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition flex items-center justify-between">${escapeHtml(a.name)}<i data-lucide="external-link" class="w-3 h-3 opacity-50"></i></div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(a.tag)}</div>
+              </div>
+            </a>
+          `).join('');
+        }
+        refreshIcons();
+      }
+
+      async function fetchWeather(city) {
+        const out = document.getElementById('weatherOutput');
+        out.textContent = `Checking live weather for ${city}...`;
+        try {
+          const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&format=json`);
+          const geo = await geoRes.json();
+          const place = geo?.results?.[0];
+          if (!place) { out.textContent = `City "${city}" not found.`; return; }
+          const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`);
+          const w = await wRes.json();
+          const c = w?.current;
+          if (!c) { out.textContent = 'Weather data unavailable right now.'; return; }
+          out.innerHTML = `<div class="flex flex-wrap items-center gap-4 text-sm"><strong class="text-slate-900 dark:text-slate-100">${escapeHtml(place.name)}, ${escapeHtml(place.country || '')}</strong><span class="font-bold text-sky-600 dark:text-sky-400">${c.temperature_2m}°C</span><span>Humidity: ${c.relative_humidity_2m}%</span><span>Wind: ${c.wind_speed_10m} km/h</span></div>`;
+        } catch {
+          out.textContent = 'Unable to load live weather right now. Try again in a moment.';
+        }
+      }
+
+      // Wire Canvas events
+      document.getElementById('canvasMode').addEventListener('change', () => {
+        if (!document.getElementById('canvasEditor').value.trim()) {
+          document.getElementById('canvasEditor').value = document.getElementById('canvasMode').value === 'html' ? SAMPLE_HTML_CANVAS : SAMPLE_MD_CANVAS;
+        }
+        updateCanvasPreview();
+      });
+      document.getElementById('canvasEditor').addEventListener('input', updateCanvasPreview);
+      document.getElementById('canvasSampleBtn').addEventListener('click', () => {
+        document.getElementById('canvasEditor').value = document.getElementById('canvasMode').value === 'html' ? SAMPLE_HTML_CANVAS : SAMPLE_MD_CANVAS;
+        updateCanvasPreview();
+      });
+      document.getElementById('canvasCopyBtn').addEventListener('click', () => copyToClipboard(document.getElementById('canvasEditor').value));
+      document.getElementById('canvasDownloadBtn').addEventListener('click', () => {
+        const isHtml = document.getElementById('canvasMode').value === 'html';
+        const content = document.getElementById('canvasEditor').value;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([content], { type: isHtml ? 'text/html' : 'text/markdown' }));
+        a.download = isHtml ? 'kartik-canvas.html' : 'kartik-document.md';
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast('Downloaded!', 'success');
+      });
+
+      // Wire Weather plugin form
+      document.getElementById('weatherForm').addEventListener('submit', e => {
+        e.preventDefault();
+        fetchWeather(document.getElementById('weatherCityInput').value.trim() || 'Ahmedabad');
+      });
+
+      // ---- My Files & Documents Library ----
+      if (!Array.isArray(state.files)) state.files = [];
+      let fileFilter = 'all';
+      let sessionBlobMap = {}; // id -> { dataUrl } for large files not stored in localStorage
+      let previewingFileId = null;
+
+      function formatBytes(bytes) {
+        const b = Number(bytes) || 0;
+        if (b < 1024) return `${b} B`;
+        if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+        return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function classifyFile(name, mime) {
+        const n = (name || '').toLowerCase();
+        const m = (mime || '').toLowerCase();
+        if (m.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp)$/.test(n)) return 'image';
+        if (/\.(html?|css|js|ts|jsx|tsx|py|java|cpp|c|json|xml|sql|sh)$/.test(n)) return 'code';
+        if (/\.(txt|md|csv|log|rtf)$/.test(n) || m.startsWith('text/')) return 'doc';
+        return 'other';
+      }
+
+      function getFileIcon(kind) {
+        if (kind === 'image') return { icon: 'image', cls: 'bg-pink-100 text-pink-600 dark:bg-pink-950/60 dark:text-pink-300', label: 'Image' };
+        if (kind === 'code') return { icon: 'file-code-2', cls: 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300', label: 'Code / HTML' };
+        if (kind === 'doc') return { icon: 'file-text', cls: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300', label: 'Document' };
+        return { icon: 'file', cls: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300', label: 'PDF / File' };
+      }
+
+      function saveFilesSafely() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // If localStorage quota is hit by large files, keep metadata saved
+          const slim = {
+            ...state,
+            files: state.files.map(f => (f.dataUrl && f.dataUrl.length > 200000) ? { ...f, dataUrl: null } : f)
+          };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(slim)); } catch {}
+        }
+      }
+
+      function renderFiles() {
+        const grid = document.getElementById('filesGrid');
+        if (!grid) return;
+        document.querySelectorAll('.ff-btn').forEach(b => {
+          const act = b.dataset.ff === fileFilter;
+          b.className = `ff-btn px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${
+            act ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`;
+        });
+        const q = (document.getElementById('filesSearchInput')?.value || '').toLowerCase().trim();
+        let items = state.files || [];
+        if (fileFilter !== 'all') items = items.filter(f => f.kind === fileFilter);
+        if (q) items = items.filter(f => f.name.toLowerCase().includes(q));
+
+        if (!items.length) {
+          grid.innerHTML = `<div class="col-span-full p-10 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-center space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-500 flex items-center justify-center"><i data-lucide="folder-open" class="w-6 h-6"></i></div>
+            <div class="space-y-1">
+              <div class="font-semibold text-sm">No files or documents yet</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click <strong>Upload Files</strong> above or use the <strong>+</strong> button in chat to add any PDF, image, doc, or code file.</p>
+            </div>
+          </div>`;
+          refreshIcons();
+          return;
+        }
+
+        grid.innerHTML = items.map(f => {
+          const meta = getFileIcon(f.kind);
+          const thumb = (f.kind === 'image' && (f.dataUrl || sessionBlobMap[f.id]?.dataUrl))
+            ? `<img src="${f.dataUrl || sessionBlobMap[f.id].dataUrl}" alt="${escapeHtml(f.name)}" class="w-full h-28 object-cover rounded-xl mb-2 border border-slate-100 dark:border-slate-800" />`
+            : '';
+          return `<div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              ${thumb}
+              <div class="flex items-start gap-2.5">
+                <div class="w-9 h-9 rounded-xl ${meta.cls} flex items-center justify-center shrink-0"><i data-lucide="${meta.icon}" class="w-4 h-4"></i></div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-xs truncate" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+                  <div class="text-[11px] text-slate-400">${meta.label} • ${formatBytes(f.size)}</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" data-fprev="${f.id}" class="fprev-btn flex-1 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold transition">Open</button>
+              <button type="button" data-fdl="${f.id}" class="fdl-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-[11px] font-medium transition" title="Download"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-fdel="${f.id}" class="fdel-btn px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-[11px] transition" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+        }).join('');
+
+        grid.querySelectorAll('.fprev-btn').forEach(b => b.addEventListener('click', () => openFilePreview(b.dataset.fprev)));
+        grid.querySelectorAll('.fdl-btn').forEach(b => b.addEventListener('click', () => downloadSavedFile(b.dataset.fdl)));
+        grid.querySelectorAll('.fdel-btn').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.fdel;
+          state.files = state.files.filter(x => x.id !== id);
+          delete sessionBlobMap[id];
+          saveFilesSafely(); renderFiles(); updateBadges();
+          showToast('File removed');
+        }));
+        refreshIcons();
+      }
+
+      function openFilePreview(id) {
+        const f = state.files.find(x => x.id === id);
+        if (!f) return;
+        previewingFileId = id;
+        document.getElementById('fpTitle').textContent = f.name;
+        document.getElementById('fpMeta').textContent = `${formatBytes(f.size)} • Added ${new Date(f.createdAt).toLocaleString()}`;
+        const body = document.getElementById('fpBody');
+        const canvasBtn = document.getElementById('fpOpenCanvasBtn');
+        const dataUrl = f.dataUrl || sessionBlobMap[f.id]?.dataUrl;
+
+        if (f.kind === 'doc' || f.kind === 'code') {
+          canvasBtn.classList.remove('hidden');
+          body.innerHTML = `<pre class="text-xs font-mono whitespace-pre-wrap break-words bg-slate-50 dark:bg-slate-800/70 p-4 rounded-xl border border-slate-200 dark:border-slate-700">${escapeHtml(f.textContent || '')}</pre>`;
+        } else if (f.kind === 'image' && dataUrl) {
+          canvasBtn.classList.add('hidden');
+          body.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(f.name)}" class="max-w-full max-h-[65vh] mx-auto rounded-xl border border-slate-200 dark:border-slate-700" />`;
+        } else if (f.name.toLowerCase().endsWith('.pdf') && dataUrl) {
+          canvasBtn.classList.add('hidden');
+          body.innerHTML = `<iframe src="${dataUrl}" class="w-full h-[65vh] rounded-xl border border-slate-200 dark:border-slate-700 bg-white"></iframe>`;
+        } else {
+          canvasBtn.classList.add('hidden');
+          body.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Preview isn't available for this file type in the browser. Click <strong>Download</strong> above to open it on your device.</div>`;
+        }
+        const m = document.getElementById('filePreviewModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+
+      function downloadSavedFile(id) {
+        const f = state.files.find(x => x.id === id);
+        if (!f) return;
+        const dataUrl = f.dataUrl || sessionBlobMap[f.id]?.dataUrl;
+        const a = document.createElement('a');
+        if (dataUrl) {
+          a.href = dataUrl;
+        } else if (typeof f.textContent === 'string') {
+          a.href = URL.createObjectURL(new Blob([f.textContent], { type: f.mime || 'text/plain;charset=utf-8' }));
+        } else {
+          showToast('File data not available in this session', 'error');
+          return;
+        }
+        a.download = f.name;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+
+      function handleUploadedFiles(fileList, fromChat) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        files.forEach(file => {
+          const kind = classifyFile(file.name, file.type);
+          const id = uid('file');
+          const reader = new FileReader();
+          if (kind === 'doc' || kind === 'code') {
+            reader.onload = () => {
+              const textContent = String(reader.result || '');
+              const entry = { id, name: file.name, mime: file.type || 'text/plain', size: file.size, kind, textContent, createdAt: Date.now() };
+              state.files.unshift(entry);
+              saveFilesSafely(); renderFiles(); updateBadges();
+              if (fromChat) {
+                const c = getActiveChat();
+                c.messages.push({ id: uid('m'), role: 'user', text: `Uploaded file: **${file.name}** (${formatBytes(file.size)})`, timestamp: Date.now() });
+                c.messages.push({ id: uid('m'), role: 'assistant', text: `Saved **${file.name}** to **My Files & Docs**! You can preview it there or click **Open in Canvas** to edit it right now.`, timestamp: Date.now() });
+                saveState(); renderMessages();
+              }
+              showToast(`Saved ${file.name} to My Files`, 'success');
+            };
+            reader.readAsText(file);
+          } else {
+            reader.onload = () => {
+              const dataUrl = String(reader.result || '');
+              const persistInline = dataUrl.length <= 180000;
+              sessionBlobMap[id] = { dataUrl };
+              const entry = { id, name: file.name, mime: file.type || 'application/octet-stream', size: file.size, kind, dataUrl: persistInline ? dataUrl : null, createdAt: Date.now() };
+              state.files.unshift(entry);
+              saveFilesSafely(); renderFiles(); updateBadges();
+              if (fromChat) {
+                const c = getActiveChat();
+                c.messages.push({ id: uid('m'), role: 'user', text: `Uploaded file: **${file.name}** (${formatBytes(file.size)})`, timestamp: Date.now() });
+                c.messages.push({ id: uid('m'), role: 'assistant', text: `Saved **${file.name}** to **My Files & Docs**. Open the **My Files & Docs** tab in the sidebar to view or download it.`, timestamp: Date.now() });
+                saveState(); renderMessages();
+              }
+              showToast(`Saved ${file.name} to My Files`, 'success');
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      }
+
+      document.getElementById('attachFileBtn').addEventListener('click', () => document.getElementById('chatFileInput').click());
+      document.getElementById('chatFileInput').addEventListener('change', e => { handleUploadedFiles(e.target.files, true); e.target.value = ''; });
+      document.getElementById('filesUploadBtn').addEventListener('click', () => document.getElementById('filesUploadInput').click());
+      document.getElementById('filesUploadInput').addEventListener('change', e => { handleUploadedFiles(e.target.files, false); e.target.value = ''; });
+      document.getElementById('filesSearchInput').addEventListener('input', renderFiles);
+      document.querySelectorAll('.ff-btn').forEach(b => b.addEventListener('click', () => { fileFilter = b.dataset.ff; renderFiles(); }));
+      document.getElementById('filesNewDocBtn').addEventListener('click', () => {
+        document.getElementById('canvasMode').value = 'md';
+        document.getElementById('canvasEditor').value = '# Untitled Document\n\nStart writing here...';
+        updateCanvasPreview();
+        setView('canvas');
+      });
+      document.getElementById('canvasSaveFileBtn').addEventListener('click', () => {
+        const isHtml = document.getElementById('canvasMode').value === 'html';
+        const content = document.getElementById('canvasEditor').value;
+        const name = isHtml ? `kartik-app-${state.files.length + 1}.html` : `kartik-doc-${state.files.length + 1}.md`;
+        state.files.unshift({ id: uid('file'), name, mime: isHtml ? 'text/html' : 'text/markdown', size: content.length, kind: isHtml ? 'code' : 'doc', textContent: content, createdAt: Date.now() });
+        saveFilesSafely(); renderFiles(); updateBadges();
+        showToast(`Saved ${name} to My Files`, 'success');
+      });
+      document.getElementById('fpCloseBtn').addEventListener('click', () => { const m = document.getElementById('filePreviewModal'); m.classList.add('hidden'); m.classList.remove('flex'); });
+      document.getElementById('fpDownloadBtn').addEventListener('click', () => { if (previewingFileId) downloadSavedFile(previewingFileId); });
+      document.getElementById('fpOpenCanvasBtn').addEventListener('click', () => {
+        const f = state.files.find(x => x.id === previewingFileId);
+        if (!f) return;
+        document.getElementById('canvasMode').value = f.name.toLowerCase().endsWith('.html') ? 'html' : 'md';
+        document.getElementById('canvasEditor').value = f.textContent || '';
+        updateCanvasPreview();
+        const m = document.getElementById('filePreviewModal'); m.classList.add('hidden'); m.classList.remove('flex');
+        setView('canvas');
+      });
+
+      // Init
+      ensureActiveChat();
+      applyTheme();
+      updateEngineUI();
+      setView(state.view || 'chat');
+      renderChatList();
+      renderMessages();
+      renderTasks();
+      renderNotes();
+      renderHabits();
+      updateBadges();
+      populateUnitSelects();
+      updateEMI();
+      updateTip();
+      regenPW();
+      renderExternalLaunchers();
+      setSearchSource('all');
+      document.getElementById('canvasEditor').value = SAMPLE_HTML_CANVAS;
+      updateCanvasPreview();
+      renderPluginsUI();
+    })();
+  </script>
+</body>
+</html>
